@@ -1,0 +1,3844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BANCA ARENA — Sales Gamification Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&family=Orbitron:wght@600;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root {
+    /* Canara HSBC Brand Palette */
+    /* Backgrounds — white/light like the website */
+    --bg:       #f0f2f5;
+    --bg2:      #ffffff;
+    --bg3:      #f5f7fa;
+    --panel:    #ffffff;
+    --panel2:   #f8f9fb;
+    --border:   #e2e6ed;
+    --border2:  #c8d0dc;
+
+    /* HSBC Red — primary accent */
+    --gold:     #d0021b;
+    --gold2:    #a80016;
+    --gold3:    #800010;
+    --gold-dim: rgba(208,2,27,0.08);
+    --gold-glow:rgba(208,2,27,0.05);
+
+    /* Canara Navy — secondary deep colour */
+    --navy:     #0d1b3e;
+    --navy2:    #1a2d5a;
+    --navy3:    #243352;
+
+    /* Text — dark on light */
+    --text:     #1d2433;
+    --text2:    #4a5568;
+    --text3:    #8a96a8;
+    --text4:    #b0bac8;
+
+    /* Status */
+    --success:  #1e7e34;
+    --danger:   #d0021b;
+    --warning:  #e67e22;
+    --info:     #0d1b3e;
+
+    /* Aliases */
+    --neon:     #d0021b;
+    --neon2:    #a80016;
+    --green:    #1e7e34;
+    --red:      #d0021b;
+    --purple:   #5a3d8e;
+    --orange:   #e67e22;
+    --pink:     #c0185a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Open Sans', 'Segoe UI', sans-serif; font-weight: 400; background: var(--bg);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Clean background */
+  #starfield { display: none; }
+  .star { display: none; }
+  @keyframes twinkle { 0%,100% { opacity:0; } }
+
+  /* HEADER */
+  header {
+    position: relative; z-index: 10;
+    background: var(--navy);
+    border-bottom: 3px solid var(--gold);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+  }
+  .logo-area {
+    display: flex; align-items: center; gap: 1rem; padding: 1rem 0;
+  }
+  .logo-icon {
+    width: 44px; height: 44px;
+    background: transparent;
+    border: 1px solid var(--gold);
+    border-radius: 2px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+  }
+  .logo-text h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.2rem; font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 4px;
+    text-shadow: none;
+  }
+  .logo-text p {
+    font-size: 0.75rem; color: var(--text2);
+    letter-spacing: 2px; text-transform: uppercase;
+  }
+  .header-right {
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .so-display {
+    display: flex; align-items: center; gap: 0.75rem;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 2px; padding: 0.5rem 1rem;
+  }
+  .so-avatar {
+    width: 36px; height: 36px;
+    background: var(--gold);
+    border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-weight: 700; font-size: 0.85rem;
+    color: white;
+  }
+  .so-info { line-height: 1.2; }
+  .so-info .name { font-weight: 600; font-size: 0.9rem; color: #ffffff; }
+  .so-info .pts { font-size: 0.8rem; color: var(--gold); font-family: 'JetBrains Mono', monospace; }
+
+  /* NAV */
+  nav {
+    position: relative; z-index: 10;
+    background: var(--navy2);
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    display: flex; padding: 0 1.5rem;
+    overflow-x: auto;
+  }
+  nav::-webkit-scrollbar { height: 3px; }
+  nav::-webkit-scrollbar-thumb { background: var(--gold); }
+  .nav-tab {
+    padding: 0.8rem 1.2rem;
+    font-family: 'Open Sans', sans-serif;
+    font-size: 0.7rem; font-weight: 600;
+    letter-spacing: 1px; text-transform: uppercase;
+    color: rgba(255,255,255,0.6);
+    border: none; background: none;
+    cursor: pointer; white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+  .nav-tab:hover { color: rgba(255,255,255,0.9); }
+  .nav-tab.active { color: #ffffff; border-bottom-color: var(--gold); background: rgba(208,2,27,0.15); }
+  .nav-tab .tab-icon { margin-right: 0.4rem; }
+
+  /* SCREENS */
+  .screen { display: none; position: relative; z-index: 5; min-height: calc(100vh - 130px); }
+  .screen.active { display: block; }
+
+  /* UPLOAD SCREEN */
+  .upload-screen {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    min-height: calc(100vh - 130px);
+    padding: 2rem;
+  }
+  .upload-card {
+    background: #ffffff;
+    border: 2px dashed var(--border);
+    border-radius: 8px;
+    padding: 3rem; max-width: 600px; width: 100%;
+    text-align: center;
+    transition: border-color 0.3s;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+  }
+  .upload-card:hover { border-color: var(--gold); }
+  .upload-icon { font-size: 4rem; margin-bottom: 1rem; }
+  .upload-card h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.4rem; color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+  .upload-card p { color: var(--text2); margin-bottom: 2rem; line-height: 1.6; }
+  .btn {
+    padding: 0.65rem 1.75rem;
+    border-radius: 4px; border: none;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem; font-weight: 500;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-gold {
+    background: var(--gold);
+    color: #ffffff;
+  }
+  .btn-gold:hover { background: var(--gold2); }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--navy2);
+    color: var(--navy);
+  }
+  .btn-outline:hover { background: var(--navy); color: white; border-color: var(--navy); }
+  .btn-neon {
+    background: linear-gradient(135deg, var(--neon), var(--neon2));
+    color: #0a0a0a;
+  }
+  .btn-neon:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(204,0,0,0.3); }
+  .btn-sm { padding: 0.35rem 0.85rem; font-size: 0.72rem; letter-spacing: 1px; }
+
+  .template-note {
+    margin-top: 1.5rem;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 2px; padding: 1rem;
+    text-align: left;
+  }
+  .template-note h4 { color: var(--neon); font-size: 0.85rem; margin-bottom: 0.5rem; }
+  .template-note ul { color: var(--text2); font-size: 0.8rem; padding-left: 1rem; }
+  .template-note ul li { margin-bottom: 0.25rem; }
+  .col-badge {
+    display: inline-block;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 4px; padding: 0.1rem 0.4rem;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.75rem;
+    color: var(--gold); margin: 0.1rem;
+  }
+
+  /* SO SELECTOR */
+  .so-selector {
+    max-width: 900px; margin: 2rem auto; padding: 0 1rem;
+  }
+  .so-selector h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.2rem; color: var(--gold);
+    margin-bottom: 1.5rem; text-align: center;
+  }
+  .so-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1rem;
+  }
+  .so-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 2px; padding: 1.25rem;
+    text-align: center; cursor: pointer;
+    transition: all 0.2s;
+  }
+  .so-card:hover { border-color: var(--gold); transform: translateY(-3px); }
+  .so-card .avatar {
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 1.1rem; color: white;
+    margin: 0 auto 0.75rem;
+  }
+  .so-card .so-name { font-weight: 700; font-size: 0.95rem; }
+  .so-card .so-team { font-size: 0.75rem; color: var(--text2); margin-top: 0.2rem; }
+  .so-card .so-pts { font-family: 'JetBrains Mono', monospace; color: var(--gold); font-size: 0.85rem; margin-top: 0.5rem; }
+
+  /* DASHBOARD */
+  .dashboard { padding: 1.5rem 2rem; background: var(--bg); min-height: 100%; }
+  .dash-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem; margin-bottom: 1.5rem;
+  }
+  .stat-card {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 4px; padding: 1.25rem;
+    position: relative; overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  .stat-card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 1px;
+  }
+  .stat-gold::before { background: var(--gold); }
+  .stat-neon::before { background: var(--navy); }
+  .stat-green::before { background: var(--success); }
+  .stat-purple::before { background: var(--navy2); }
+  .stat-card .label { font-size: 0.65rem; color: var(--text3); text-transform: uppercase; letter-spacing: 1.5px; font-weight: 600; font-family:'Open Sans',sans-serif; }
+  .stat-card .value {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.7rem; font-weight: 700;
+    margin: 0.4rem 0;
+  }
+  .stat-card .sub { font-size: 0.72rem; color: var(--text3); font-weight: 400; }
+  .val-gold { color: var(--gold); }
+  .val-neon { color: var(--navy); }
+  .val-green { color: var(--success); }
+  .val-purple { color: var(--navy2); }
+
+  /* GAMES GRID */
+  .games-section h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1rem; color: var(--text2);
+    letter-spacing: 2px; margin-bottom: 1rem;
+    text-transform: uppercase;
+  }
+  .games-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.5rem;
+  }
+
+  /* GAME CARD BASE */
+  .game-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 2px; overflow: hidden;
+    min-width: 0; word-break: break-word;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .game-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 48px rgba(0,0,0,0.5);
+  }
+  .game-header {
+    padding: 1rem 1.25rem;
+    display: flex; align-items: center; gap: 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .game-icon {
+    font-size: 1.2rem; width: 40px; height: 40px;
+    border-radius: 6px;
+    border: none;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; background: var(--gold-dim);
+  }
+  .game-title { font-family: 'Open Sans', sans-serif; font-size: 0.82rem; font-weight: 700; color: var(--navy); letter-spacing: 0.5px; text-transform: uppercase; }
+  .game-subtitle { font-size: 0.72rem; color: var(--text2); margin-top: 0.2rem; font-weight: 400; }
+  .game-pts {
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem; color: var(--gold);
+    text-align: right; font-weight: 600;
+    background: var(--gold-dim);
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+  }
+  .game-body { padding: 1.25rem; }
+
+  /* HOUSIE CARD */
+  .housie-grid {
+    display: grid; grid-template-columns: repeat(5, 1fr);
+    gap: 5px; margin-bottom: 1rem;
+  }
+  .housie-cell {
+    aspect-ratio: 1;
+    border-radius: 2px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; font-weight: 600; text-align: center;
+    padding: 3px; line-height: 1.2;
+    border: 1px solid var(--border);
+    background: var(--bg3);
+    color: var(--text2);
+    transition: all 0.3s;
+    cursor: default;
+  }
+  .housie-cell.completed {
+    background: linear-gradient(135deg, #1a2e1a, #0d1f0d);
+    border-color: var(--green);
+    color: var(--green);
+    box-shadow: 0 0 10px rgba(200,169,110,0.12);
+  }
+  .housie-cell.free {
+    background: linear-gradient(135deg, #1a1a2e, #0d0d1f);
+    border-color: var(--gold);
+    color: var(--gold);
+    font-size: 0.6rem;
+  }
+  .housie-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .badge {
+    padding: 0.2rem 0.55rem;
+    border-radius: 2px; font-size: 0.65rem; font-weight: 500;
+    border: 1px solid; letter-spacing: 0.5px;
+  }
+  .badge-earned { background: rgba(208,2,27,0.08); border-color: var(--gold); color: var(--gold); }
+  .badge-locked { background: transparent; border-color: var(--border); color: var(--text3); }
+  .badge-partial { background: rgba(200,169,110,0.08); border-color: var(--gold2); color: var(--gold2); }
+
+  /* LUDO BOARD */
+  .ludo-board {
+    display: grid; grid-template-columns: repeat(4, 1fr);
+    gap: 8px; margin-bottom: 1rem;
+  }
+  .ludo-token {
+    aspect-ratio: 1; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    border: 3px solid var(--border);
+    background: var(--bg3);
+    position: relative;
+    transition: all 0.4s;
+  }
+  .ludo-token.home { border-color: var(--gold); background: rgba(200,169,110,0.1); }
+  .ludo-token.active { border-color: var(--gold2); background: rgba(200,169,110,0.06); }
+  .ludo-progress {
+    background: var(--bg3); border-radius: 2px;
+    height: 8px; overflow: hidden; margin-bottom: 0.75rem;
+  }
+  .ludo-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #c9a84c, #2ecc71);
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+  @keyframes pulse-gold {
+    0%,100% { box-shadow: 0 0 8px rgba(201,168,76,0.25); }
+    50% { box-shadow: 0 0 20px rgba(201,168,76,0.55); }
+  }
+
+  /* CRICKET */
+  .cricket-field {
+    position: relative;
+    width: 140px; height: 140px;
+    margin: 0 auto 1rem;
+  }
+  .field-outer {
+    width: 140px; height: 140px; border-radius: 50%;
+    background: radial-gradient(circle, #1a3a0a 0%, #0d2005 100%);
+    border: 3px solid #2d5a1e;
+    position: absolute;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .field-inner {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: radial-gradient(circle, #1f4a0d 0%, #152e08 100%);
+    border: 2px solid #3a7a27;
+    display: flex; align-items: center; justify-content: center;
+    flex-direction: column;
+  }
+  .field-inner .runs {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.3rem; font-weight: 900;
+    color: var(--gold);
+  }
+  .field-inner .runs-label { font-size: 0.6rem; color: #8bc34a; }
+  .wickets-row { display: flex; gap: 6px; justify-content: center; margin-bottom: 0.75rem; }
+  .wicket {
+    width: 22px; height: 40px; border-radius: 3px;
+    border: 2px solid #5d4e37; background: #8b6914;
+    position: relative;
+    transition: all 0.3s;
+  }
+  .wicket::before {
+    content: ''; position: absolute;
+    top: -8px; left: 50%; transform: translateX(-50%);
+    width: 28px; height: 4px; border-radius: 2px;
+    background: #8b6914; border: 2px solid #5d4e37;
+  }
+  .wicket.fallen { background: #2a1a0a; border-color: #3a2a1a; opacity: 0.4; }
+  .wicket.fallen::before { background: #2a1a0a; border-color: #3a2a1a; }
+
+  /* CHESS */
+  .chess-journey {
+    display: flex; align-items: center; gap: 0;
+    padding: 0.5rem 0; overflow-x: auto;
+    margin-bottom: 0.75rem;
+  }
+  .chess-piece-step {
+    display: flex; flex-direction: column; align-items: center;
+    min-width: 52px; position: relative;
+  }
+  .chess-piece-step::after {
+    content: '→'; position: absolute;
+    right: -8px; top: 50%; transform: translateY(-50%);
+    color: var(--border); font-size: 0.8rem;
+    line-height: 1;
+  }
+  .chess-piece-step:last-child::after { display: none; }
+  .piece-icon {
+    font-size: 1.6rem; width: 40px; height: 40px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 50%;
+    background: var(--bg3); border: 2px solid var(--border);
+    transition: all 0.3s;
+  }
+  .piece-icon.current {
+    border-color: var(--gold);
+    background: rgba(245,200,66,0.1);
+    animation: pulse-gold 2s infinite;
+    font-size: 2rem;
+  }
+  .piece-icon.done {
+    border-color: var(--green);
+    background: rgba(200,169,110,0.08);
+  }
+  .piece-label { font-size: 0.6rem; color: var(--text2); margin-top: 0.3rem; text-align: center; }
+
+  /* TREASURE MAP */
+  .treasure-path {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    margin-bottom: 1rem;
+  }
+  .location-stop {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 2px;
+  }
+  .stop-icon {
+    width: 36px; height: 36px; border-radius: 2px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    border: 2px solid var(--border);
+    background: var(--bg3);
+    transition: all 0.3s;
+  }
+  .stop-icon.visited {
+    border-color: var(--gold);
+    background: rgba(245,200,66,0.15);
+    box-shadow: 0 0 12px rgba(245,200,66,0.3);
+  }
+  .stop-icon.current-stop {
+    border-color: var(--neon);
+    background: rgba(200,169,110,0.15);
+    animation: pulse-neon 2s infinite;
+  }
+  @keyframes pulse-neon {
+    0%,100% { box-shadow: 0 0 8px rgba(201,168,76,0.3); }
+    50% { box-shadow: 0 0 20px rgba(201,168,76,0.6); }
+  }
+  .stop-label { font-size: 0.55rem; color: var(--text2); text-align: center; max-width: 40px; }
+  .arrow-connector { color: var(--border); font-size: 0.7rem; padding-top: 10px; }
+
+  /* SPACE */
+  .space-scene {
+    position: relative; height: 100px;
+    background: var(--bg);
+    border-radius: 2px; overflow: hidden;
+    margin-bottom: 0.75rem;
+  }
+  .planet {
+    position: absolute; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    transition: all 0.5s;
+  }
+  .astronaut {
+    position: absolute; font-size: 1.5rem;
+    transition: left 0.8s ease;
+    top: 50%; transform: translateY(-50%);
+    filter: drop-shadow(0 0 8px rgba(200,169,110,0.5));
+  }
+  .fuel-bar-wrap {
+    display: flex; align-items: center; gap: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+  .fuel-bar {
+    flex: 1; height: 10px; border-radius: 5px;
+    background: var(--bg3); overflow: hidden;
+  }
+  .fuel-fill {
+    height: 100%;
+    background: var(--gold);
+    border-radius: 5px;
+    transition: width 0.5s;
+  }
+
+  /* POKER */
+  .card-hand { display: flex; gap: 6px; justify-content: center; margin-bottom: 1rem; flex-wrap: wrap; }
+  .playing-card {
+    width: 44px; height: 62px;
+    background: #ffffff; border-radius: 4px;
+    border: 1px solid #e0e0e0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: space-between;
+    padding: 4px; font-size: 0.75rem; font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    transition: transform 0.2s;
+  }
+  .playing-card:hover { transform: translateY(-4px); }
+  .playing-card.red { color: #c62828; }
+  .playing-card.black { color: #1a1a1a; }
+  .playing-card.empty {
+    background: var(--bg3); border: 1px dashed var(--border2);
+    color: var(--text3);
+  }
+  .card-suit { font-size: 1rem; }
+  .hand-rank {
+    text-align: center; margin-bottom: 0.5rem;
+    font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;
+  }
+
+  /* IPL */
+  .ipl-board {
+    display: grid; grid-template-columns: 1fr;
+    gap: 6px; margin-bottom: 0.75rem;
+  }
+  .ipl-team-row {
+    display: flex; align-items: center; gap: 0.75rem;
+    background: var(--bg3); border-radius: 2px; padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border);
+    transition: border-color 0.2s;
+  }
+  .ipl-team-row.my-team { border-color: var(--gold); }
+  .ipl-badge {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.8rem; flex-shrink: 0;
+  }
+  .ipl-name { flex: 1; font-size: 0.85rem; font-weight: 600; }
+  .ipl-pts-bar { width: 80px; height: 6px; background: var(--bg); border-radius: 3px; overflow: hidden; }
+  .ipl-pts-fill { height: 100%; border-radius: 3px; transition: width 0.5s; }
+  .ipl-score { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--gold); min-width: 35px; text-align: right; }
+  .ipl-rank { font-size: 0.75rem; color: var(--text3); min-width: 20px; }
+
+  /* LEADERBOARD */
+  .leaderboard-screen { padding: 1.5rem 2rem; }
+  .lb-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.5rem;
+  }
+  .lb-header h2 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.3rem; color: var(--gold);
+  }
+  .lb-tabs { display: flex; gap: 0.5rem; }
+  .lb-tab {
+    padding: 0.4rem 1rem;
+    border-radius: 20px; border: 1px solid var(--border);
+    background: none; color: var(--text2);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 0.85rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .lb-tab.active { background: var(--gold); color: #0a0a0a; border-color: var(--gold); }
+
+  .lb-table { width: 100%; border-collapse: collapse; }
+  .lb-table th {
+    text-align: left; padding: 0.75rem 1rem;
+    font-size: 0.75rem; text-transform: uppercase;
+    letter-spacing: 1px; color: var(--text2);
+    border-bottom: 1px solid var(--border);
+  }
+  .lb-table td { padding: 0.85rem 1rem; border-bottom: 1px solid rgba(30,45,74,0.5); }
+  .lb-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .lb-table tr.me td { background: rgba(245,200,66,0.05); }
+  .rank-badge {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 700;
+  }
+  .rank-1 { background: var(--gold); color: white; border-radius: 4px; }
+  .rank-2 { background: #8a9aaa; color: white; border-radius: 4px; }
+  .rank-3 { background: #8a6a4a; color: white; border-radius: 4px; }
+  .rank-other { background: var(--bg3); color: var(--text2); border: 1px solid var(--border); border-radius: 4px; }
+  .player-cell { display: flex; align-items: center; gap: 0.75rem; }
+  .mini-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 700; color: white;
+    flex-shrink: 0;
+  }
+  .progress-mini { width: 80px; height: 6px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+  .progress-mini-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, #c9a84c, #2ecc71); }
+  .team-chip {
+    padding: 0.2rem 0.5rem; border-radius: 4px;
+    font-size: 0.7rem; font-weight: 600;
+    background: var(--bg3); border: 1px solid var(--border);
+    color: var(--text2);
+  }
+
+  /* TEAM LB */
+  .team-lb-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem; margin-top: 1.5rem;
+  }
+  .team-lb-card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 2px; padding: 1.25rem;
+    text-align: center;
+  }
+  .team-lb-card.rank-1-team { border-color: var(--gold); box-shadow: 0 0 20px rgba(245,200,66,0.2); }
+  .team-badge-big { font-size: 2.5rem; margin-bottom: 0.5rem; }
+  .team-name-lb { font-family: 'Orbitron', sans-serif; font-size: 0.85rem; color: var(--text); }
+  .team-pts-lb { font-family: 'Orbitron', sans-serif; font-size: 1.5rem; color: var(--gold); font-weight: 700; }
+
+  /* TASK PANEL */
+  .tasks-screen { padding: 1.5rem 2rem; }
+  .tasks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+  .task-card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 2px; padding: 1.25rem;
+    display: flex; align-items: flex-start; gap: 1rem;
+    transition: border-color 0.2s;
+  }
+  .task-card.done { border-color: var(--green); }
+  .task-check {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem; flex-shrink: 0;
+    background: var(--bg3);
+  }
+  .task-card.done .task-check { border-color: var(--green); background: rgba(200,169,110,0.08); }
+  .task-info { flex: 1; }
+  .task-name { font-weight: 700; font-size: 0.95rem; margin-bottom: 0.25rem; }
+  .task-desc { font-size: 0.8rem; color: var(--text2); line-height: 1.4; }
+  .task-meta { display: flex; gap: 0.5rem; margin-top: 0.5rem; align-items: center; }
+  .task-pts-badge {
+    padding: 0.15rem 0.5rem; border-radius: 4px;
+    background: rgba(245,200,66,0.1); border: 1px solid var(--gold);
+    color: var(--gold); font-size: 0.75rem; font-family: 'JetBrains Mono', monospace;
+  }
+  .task-cat-badge {
+    padding: 0.15rem 0.5rem; border-radius: 4px;
+    background: var(--bg3); border: 1px solid var(--border);
+    color: var(--text2); font-size: 0.7rem;
+  }
+  .task-progress-wrap { margin-top: 0.5rem; }
+  .task-progress { height: 5px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+  .task-progress-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, #c9a84c, #2ecc71); transition: width 0.5s; }
+  .task-progress-label { font-size: 0.7rem; color: var(--text2); margin-top: 0.2rem; }
+
+  /* ADMIN */
+  .admin-screen { padding: 1.5rem 2rem; }
+  .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .admin-section { background: var(--panel); border: 1px solid var(--border); border-radius: 2px; padding: 1.5rem; }
+  .admin-section h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.9rem; color: var(--gold);
+    margin-bottom: 1.25rem; text-transform: uppercase; letter-spacing: 1px;
+  }
+  .form-row { margin-bottom: 1rem; }
+  .form-row label { display: block; font-size: 0.8rem; color: var(--text2); margin-bottom: 0.4rem; text-transform: uppercase; letter-spacing: 0.5px; }
+  .form-control {
+    width: 100%; padding: 0.6rem 0.9rem;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 2px; color: var(--text);
+    font-family: 'Rajdhani', sans-serif; font-size: 0.95rem;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+  .form-control:focus { border-color: var(--gold); }
+  .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 2rem; right: 2rem;
+    background: var(--panel); border: 1px solid var(--gold);
+    border-radius: 2px; padding: 1rem 1.5rem;
+    z-index: 100; transform: translateY(100px);
+    opacity: 0; transition: all 0.3s;
+    display: flex; align-items: center; gap: 0.75rem;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast .toast-icon { font-size: 1.5rem; }
+  .toast .toast-text .toast-title { font-weight: 700; color: var(--green); }
+  .toast .toast-text .toast-msg { font-size: 0.85rem; color: var(--text2); }
+
+  /* PROGRESS RING */
+  .progress-ring { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+  .progress-ring svg { transform: rotate(-90deg); }
+  .ring-label { position: absolute; text-align: center; }
+  .ring-label .ring-val { font-family: 'Orbitron', sans-serif; font-size: 1.2rem; font-weight: 700; color: var(--gold); }
+  .ring-label .ring-sub { font-size: 0.65rem; color: var(--text2); }
+
+  /* UTILS */
+  .flex { display: flex; } .items-center { align-items: center; } .gap-1 { gap: 0.5rem; }
+  .mt-1 { margin-top: 0.5rem; } .mb-1 { margin-bottom: 0.5rem; }
+  .text-gold { color: var(--gold); } .text-neon { color: var(--neon); }
+  .text-green { color: var(--green); } .text-muted { color: var(--text2); }
+  .font-mono { font-family: 'JetBrains Mono', monospace; }
+
+  /* Animations */
+  @keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+  .fade-in { animation: fadeIn 0.4s ease both; }
+  @keyframes glow-pulse {
+    0%,100% { text-shadow: 0 0 8px rgba(201,168,76,0.3); }
+    50% { text-shadow: 0 0 18px rgba(201,168,76,0.7); }
+  }
+  .glow { color: #ffffff; }
+
+  .section-title {
+    font-family: 'Open Sans', sans-serif;
+    font-size: 0.65rem; letter-spacing: 2.5px;
+    text-transform: uppercase; color: var(--text3);
+    margin-bottom: 1rem; font-weight: 700;
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 0.5rem;
+  }
+
+
+  /* TASK CONFIGURATOR */
+  .admin-tabs { display:flex; gap:0.5rem; margin-bottom:1.5rem; flex-wrap:wrap; }
+  .admin-tab-btn {
+    padding:0.5rem 1.2rem; border-radius:20px;
+    border:1px solid var(--border); background:none;
+    color:var(--text2); font-family:'Rajdhani',sans-serif;
+    font-size:0.85rem; font-weight:600; cursor:pointer;
+    transition:all 0.2s;
+  }
+  .admin-tab-btn.active { background:var(--gold); color:#0a0a0a; border-color:var(--navy); }
+  .admin-tab-content { display:none; }
+  .admin-tab-content.active { display:block; }
+
+  .task-config-table { width:100%; border-collapse:collapse; }
+  .task-config-table th {
+    text-align:left; padding:0.6rem 0.75rem;
+    font-size:0.72rem; text-transform:uppercase;
+    letter-spacing:1px; color:var(--text2);
+    border-bottom:2px solid var(--border);
+    background:var(--navy);
+  }
+  .task-config-table td {
+    padding:0.6rem 0.75rem;
+    border-bottom:1px solid rgba(30,45,74,0.5);
+    font-size:0.85rem; vertical-align:middle;
+  }
+  .task-config-table tr:hover td { background:rgba(255,255,255,0.02); }
+
+  .game-tag {
+    display:inline-flex; align-items:center; gap:0.25rem;
+    padding:0.15rem 0.45rem; border-radius:4px;
+    font-size:0.68rem; font-weight:600; margin:1px;
+    border:1px solid; cursor:pointer; transition:all 0.15s;
+    user-select:none;
+  }
+  .game-tag.on  { opacity:1; }
+  .game-tag.off { opacity:0.3; filter:grayscale(1); }
+
+  .inline-edit {
+    background:var(--navy); border:1px solid var(--border);
+    border-radius:6px; color:var(--text);
+    font-family:'Rajdhani',sans-serif; font-size:0.85rem;
+    padding:0.3rem 0.5rem; width:100%; outline:none;
+    transition:border-color 0.2s;
+  }
+  .inline-edit:focus { border-color:var(--navy); }
+  .inline-edit-sm { width:60px; }
+  .inline-edit-xs { width:44px; }
+
+  .add-task-form {
+    background:var(--navy); border:1px solid var(--border);
+    border-radius:12px; padding:1.25rem;
+    margin-top:1rem;
+  }
+  .add-task-form .form-grid {
+    display:grid; grid-template-columns:1fr 1fr 1fr;
+    gap:0.75rem; margin-bottom:0.75rem;
+  }
+  .add-task-form .form-grid-wide {
+    display:grid; grid-template-columns:2fr 1fr;
+    gap:0.75rem; margin-bottom:0.75rem;
+  }
+  .icon-picker {
+    display:flex; flex-wrap:wrap; gap:4px;
+    max-height:120px; overflow-y:auto;
+    background:var(--bg); border:1px solid var(--border);
+    border-radius:8px; padding:8px;
+  }
+  .icon-opt {
+    width:30px; height:30px; border-radius:6px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:1rem; cursor:pointer; border:2px solid transparent;
+    transition:all 0.15s;
+  }
+  .icon-opt:hover { background:var(--navy); }
+  .icon-opt.selected { border-color:var(--navy); background:rgba(245,200,66,0.1); }
+
+  /* Mobile-safe grid helpers (used in game screens) */
+  .grid-3 { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; }
+  .grid-2 { display:grid; grid-template-columns:repeat(2,1fr); gap:1rem; }
+  .grid-6 { display:grid; grid-template-columns:repeat(6,1fr); gap:8px; }
+  @media (max-width:768px) {
+    .grid-3 { grid-template-columns:1fr; gap:0.75rem; }
+    .grid-2 { grid-template-columns:1fr; gap:0.75rem; }
+    .grid-6 { grid-template-columns:repeat(6,1fr); gap:4px; } /* housie stays 6 col but smaller */
+  }
+  @media (max-width:480px) {
+    .grid-6 { gap: 3px; }
+  }
+  /* ===== MOBILE RESPONSIVE ===== */
+  @media (max-width: 768px) {
+
+    /* Header */
+    header { padding: 0 0.75rem; flex-wrap: wrap; gap: 0.5rem; }
+    .logo-text h1 { font-size: 1rem; letter-spacing: 2px; }
+    .logo-text p { display: none; }
+    .logo-icon { width: 36px; height: 36px; font-size: 1.1rem; }
+    .header-right { gap: 0.4rem; }
+    .so-display { padding: 0.3rem 0.6rem; }
+    .so-info .name { font-size: 0.8rem; }
+    .so-info .pts { font-size: 0.7rem; }
+    .btn-sm { padding: 0.3rem 0.6rem; font-size: 0.72rem; }
+    #adminNavBtn { display: none !important; } /* hide admin btn in header on mobile — accessible via nav */
+
+    /* Nav */
+    nav { padding: 0 0.25rem; }
+    .nav-tab { padding: 0.65rem 0.75rem; font-size: 0.72rem; letter-spacing: 0; }
+    .nav-tab .tab-icon { margin-right: 0.2rem; }
+
+    /* Dashboard */
+    .dashboard { padding: 1rem; }
+    .dash-grid { grid-template-columns: repeat(2,1fr); gap: 0.6rem; }
+    .stat-card { padding: 0.85rem; }
+    .stat-card .value { font-size: 1.4rem; }
+    .games-grid { grid-template-columns: 1fr; gap: 1rem; }
+
+    /* Game full screens */
+    .admin-screen { padding: 1rem; }
+    .tasks-screen { padding: 1rem; }
+    .leaderboard-screen { padding: 1rem; }
+
+    /* Admin */
+    .admin-grid { grid-template-columns: 1fr; }
+    .admin-tabs { gap: 0.4rem; }
+    .admin-tab-btn { padding: 0.4rem 0.75rem; font-size: 0.78rem; }
+    .add-task-form .form-grid { grid-template-columns: 1fr 1fr; }
+    .add-task-form .form-grid-wide { grid-template-columns: 1fr; }
+    .task-config-table { font-size: 0.75rem; }
+    .task-config-table th, .task-config-table td { padding: 0.4rem 0.5rem; }
+
+    /* Tasks */
+    .tasks-grid { grid-template-columns: 1fr; }
+
+    /* Leaderboard */
+    .lb-header { flex-direction: column; align-items: flex-start; gap: 0.75rem; }
+    .lb-tabs { flex-wrap: wrap; }
+    .team-lb-grid { grid-template-columns: repeat(2,1fr); }
+
+    /* Login */
+    .login-card { padding: 2rem 1.25rem; }
+    .login-logo h1 { font-size: 1.2rem; }
+
+    /* SO selector */
+    .so-grid { grid-template-columns: repeat(2,1fr); }
+  }
+
+  @media (max-width: 480px) {
+    .dash-grid { grid-template-columns: repeat(2,1fr); gap: 0.5rem; }
+    .stat-card .value { font-size: 1.2rem; }
+    .team-lb-grid { grid-template-columns: repeat(2,1fr); }
+    .so-grid { grid-template-columns: repeat(2,1fr); }
+    .add-task-form .form-grid { grid-template-columns: 1fr; }
+    nav { gap: 0; }
+    .nav-tab { padding: 0.6rem 0.6rem; font-size: 0.68rem; }
+  }
+
+  /* LOGIN SCREEN */
+  .login-screen {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 2rem;
+    position: relative; z-index: 10;
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy2) 100%);
+  }
+  .login-card {
+    background: #ffffff;
+    border: none;
+    border-top: 3px solid var(--gold);
+    border-radius: 6px;
+    padding: 3rem 2.5rem;
+    width: 100%; max-width: 400px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.12);
+    animation: fadeIn 0.5s ease both;
+  }
+  .login-logo {
+    text-align: center; margin-bottom: 2rem;
+  }
+  .login-logo .login-icon {
+    width: 60px; height: 60px;
+    background: var(--gold);
+    border: none;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem;
+    margin: 0 auto 1.25rem;
+    box-shadow: 0 4px 16px rgba(208,2,27,0.3);
+  }
+  .login-logo h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.6rem; font-weight: 900;
+    color: var(--gold);
+    letter-spacing: 3px;
+    text-shadow: 0 0 20px rgba(245,200,66,0.4);
+  }
+  .login-logo p { color: var(--text2); font-size: 0.85rem; letter-spacing: 2px; margin-top: 0.25rem; }
+  .login-form { margin-top: 2rem; }
+  .login-form .form-row { margin-bottom: 1.25rem; }
+  .login-form label {
+    display: block; font-size: 0.78rem;
+    color: var(--text2); text-transform: uppercase;
+    letter-spacing: 1px; margin-bottom: 0.5rem;
+  }
+  .login-input {
+    width: 100%; padding: 0.85rem 1rem;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 2px; color: var(--text);
+    font-family: 'Rajdhani', sans-serif; font-size: 1rem;
+    outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .login-input:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(245,200,66,0.1);
+  }
+  .login-btn {
+    width: 100%; padding: 0.9rem;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    color: #0a0a0a; border: none; border-radius: 2px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.9rem; font-weight: 700;
+    letter-spacing: 2px; cursor: pointer;
+    margin-top: 0.5rem;
+    transition: all 0.2s;
+  }
+  .login-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.4); }
+  .login-error {
+    background: rgba(255,71,87,0.1);
+    border: 1px solid var(--red);
+    border-radius: 2px; padding: 0.75rem 1rem;
+    color: var(--red); font-size: 0.85rem;
+    margin-top: 1rem; display: none;
+    text-align: center;
+  }
+  .login-hint {
+    margin-top: 1.5rem;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 2px; padding: 1rem;
+  }
+  .login-hint h4 { font-size: 0.72rem; color: var(--navy); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.5rem; font-weight: 700; }
+  .login-hint-row { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text2); padding: 0.2rem 0; border-bottom: 1px solid var(--border); }
+  .login-hint-row span:last-child { font-family: 'JetBrains Mono', monospace; color: var(--gold); }
+  .login-divider { border: none; border-top: 1px solid var(--border); margin: 1rem 0; }
+  .admin-login-link {
+    text-align: center; margin-top: 1rem;
+    font-size: 0.8rem; color: var(--text2);
+  }
+  .admin-login-link a {
+    color: var(--neon); cursor: pointer; text-decoration: none;
+  }
+  .admin-login-link a:hover { text-decoration: underline; }
+
+  /* MOBILE BOTTOM NAV */
+  .bottom-nav {
+    display: none;
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--navy);
+    border-top: 2px solid var(--gold);
+    z-index: 50;
+    padding: 0.4rem 0 0.6rem;
+  }
+  .bottom-nav-inner {
+    display: flex; justify-content: space-around; align-items: center;
+  }
+  .bn-tab {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 0.15rem; padding: 0.3rem 0.5rem;
+    background: none; border: none; cursor: pointer;
+    color: rgba(255,255,255,0.5); font-family: 'Open Sans', sans-serif;
+    font-size: 0.58rem; font-weight: 600; letter-spacing: 0.5px;
+    text-transform: uppercase; min-width: 44px;
+    transition: color 0.2s;
+  }
+  .bn-tab .bn-icon { font-size: 1.2rem; line-height: 1; }
+  .bn-tab.active { color: #ffffff; }
+  .bn-more {
+    position: relative;
+  }
+  .bn-more-menu {
+    display: none;
+    position: absolute; bottom: 100%; right: 0;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 2px; padding: 0.5rem;
+    min-width: 160px;
+    box-shadow: 0 -8px 32px rgba(0,0,0,0.5);
+  }
+  .bn-more-menu.open { display: block; }
+  .bn-more-item {
+    display: flex; align-items: center; gap: 0.5rem;
+    padding: 0.6rem 0.75rem; border-radius: 2px;
+    background: none; border: none; width: 100%;
+    color: var(--text); font-family: 'Rajdhani', sans-serif;
+    font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    transition: background 0.15s; text-align: left;
+  }
+  .bn-more-item:hover { background: var(--bg3); }
+  /* Push content up so bottom nav doesn't cover it */
+  @media (max-width: 768px) {
+    .bottom-nav { display: block; }
+    .screen { padding-bottom: 70px; }
+    /* Hide top nav on mobile */
+    nav#mainNav { display: none !important; }
+  }
+
+  /* ── DAILY/WEEKLY TASKS ── */
+  .task-period-tab {
+    display: inline-flex; gap: 0;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 2px; overflow: hidden; margin-bottom: 1.5rem;
+  }
+  .task-period-btn {
+    padding: 0.5rem 1.5rem; border: none; background: none;
+    color: var(--text3); font-family: 'Inter', sans-serif;
+    font-size: 0.72rem; font-weight: 500; letter-spacing: 1.5px;
+    text-transform: uppercase; cursor: pointer; transition: all 0.2s;
+  }
+  .task-period-btn.active {
+    background: var(--gold); color: #08090c;
+  }
+  .daily-task-item {
+    display: flex; align-items: center; gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: var(--panel); border: 1px solid var(--border);
+    border-left: 2px solid transparent;
+    margin-bottom: 0.5rem; transition: all 0.2s;
+  }
+  .daily-task-item.done {
+    border-left-color: var(--gold);
+    background: var(--panel2);
+  }
+  .daily-task-item.done .dt-name { color: var(--text3); text-decoration: line-through; }
+  .dt-check {
+    width: 22px; height: 22px; border: 1px solid var(--border2);
+    border-radius: 2px; display: flex; align-items: center;
+    justify-content: center; flex-shrink: 0; font-size: 0.8rem;
+    transition: all 0.2s;
+  }
+  .daily-task-item.done .dt-check {
+    background: var(--gold); border-color: var(--gold); color: #08090c;
+  }
+  .dt-name { font-size: 0.9rem; font-weight: 500; flex: 1; }
+  .dt-pts { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--gold); }
+  .dt-cat { font-size: 0.65rem; color: var(--text3); letter-spacing: 1px; text-transform: uppercase; }
+  .streak-badge {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.35rem 0.75rem; background: var(--gold-dim);
+    border: 1px solid var(--gold); color: var(--gold);
+    font-size: 0.72rem; font-weight: 500; letter-spacing: 1px;
+    border-radius: 2px;
+  }
+
+  /* ── BOSS BATTLE ── */
+  .boss-arena {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-top: 1px solid var(--gold);
+    border-radius: 2px; padding: 2rem;
+    text-align: center; margin-bottom: 1.25rem;
+    position: relative; overflow: hidden;
+  }
+  .boss-arena::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(200,169,110,0.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .boss-icon {
+    font-size: 5rem; line-height: 1;
+    margin-bottom: 0.75rem;
+    display: block;
+  }
+  .boss-icon.defeated { filter: grayscale(1); opacity: 0.3; }
+  .boss-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1rem; font-weight: 700;
+    color: var(--gold); letter-spacing: 3px;
+    margin-bottom: 0.25rem;
+  }
+  .boss-target { font-size: 0.8rem; color: var(--text3); margin-bottom: 1.25rem; }
+  .boss-health-wrap {
+    background: var(--bg3); height: 8px; border-radius: 0;
+    overflow: hidden; margin-bottom: 0.5rem;
+  }
+  .boss-health-fill {
+    height: 100%; background: var(--gold);
+    transition: width 0.8s ease;
+  }
+  .boss-health-fill.low { background: var(--danger); }
+  .boss-levels {
+    display: grid; grid-template-columns: repeat(4,1fr);
+    gap: 0.75rem; margin-bottom: 1.25rem;
+  }
+  .boss-level-card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 2px; padding: 1rem 0.75rem; text-align: center;
+    transition: border-color 0.3s;
+  }
+  .boss-level-card.active { border-color: var(--gold); }
+  .boss-level-card.defeated-card { opacity: 0.4; }
+  .boss-level-num {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.65rem; letter-spacing: 2px;
+    color: var(--text3); margin-bottom: 0.4rem;
+  }
+  .boss-level-val {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.1rem; color: var(--gold); font-weight: 600;
+  }
+  .boss-reward {
+    font-size: 0.68rem; color: var(--text3);
+    margin-top: 0.3rem;
+  }
+  .boss-level-card.defeated-card .boss-level-val { color: var(--text3); }
+
+  /* ── SPIN THE WHEEL ── */
+  .wheel-container {
+    display: flex; flex-direction: column;
+    align-items: center; padding: 2rem 0;
+  }
+  .wheel-wrap {
+    position: relative; width: 280px; height: 280px;
+    margin: 0 auto 1.5rem;
+  }
+  .wheel-pointer {
+    position: absolute; top: -16px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 1.5rem; z-index: 10;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+  }
+  #spinWheel {
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    border: 2px solid var(--gold);
+    box-shadow: 0 0 0 4px var(--bg3), 0 0 0 6px var(--border);
+    transition: transform 4s cubic-bezier(0.17,0.67,0.12,0.99);
+  }
+  .spin-btn {
+    padding: 0.85rem 3rem;
+    background: var(--gold); color: #08090c;
+    border: none; border-radius: 2px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.8rem; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase;
+    cursor: pointer; transition: background 0.2s;
+  }
+  .spin-btn:hover { background: var(--gold2); }
+  .spin-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .spin-result {
+    margin-top: 1rem; padding: 1rem 2rem;
+    background: var(--panel); border: 1px solid var(--gold);
+    border-radius: 2px; text-align: center;
+    display: none;
+  }
+  .spin-result.show { display: block; animation: fadeIn 0.4s ease; }
+  .spin-result-icon { font-size: 2.5rem; margin-bottom: 0.4rem; }
+  .spin-result-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.9rem; color: var(--gold); letter-spacing: 2px;
+  }
+  .spin-result-pts {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.4rem; color: var(--gold);
+    font-weight: 600; margin-top: 0.25rem;
+  }
+  .mystery-box {
+    display: inline-flex; flex-direction: column; align-items: center;
+    gap: 0.5rem; padding: 1.25rem 2rem;
+    background: var(--panel); border: 1px solid var(--gold);
+    border-radius: 2px; cursor: pointer;
+    transition: all 0.2s; margin-top: 1rem;
+  }
+  .mystery-box:hover { background: var(--panel2); }
+  .mystery-box-icon { font-size: 2rem; }
+  .mystery-box-label {
+    font-size: 0.68rem; color: var(--text3);
+    letter-spacing: 2px; text-transform: uppercase;
+  }
+  .spins-remaining {
+    display: flex; align-items: center; gap: 0.5rem;
+    font-size: 0.78rem; color: var(--text2);
+    margin-bottom: 1rem;
+  }
+  .spin-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); }
+  .spin-dot.used { background: var(--border2); }
+</style>
+</head>
+<body>
+
+<div id="starfield"></div>
+
+<!-- HEADER -->
+<header style="display:none" id="mainHeader">
+  <div class="logo-area">
+    <div class="logo-icon">🏆</div>
+    <div class="logo-text">
+      <h1 class="glow">BANCA ARENA</h1>
+      <p>CANARA HSBC LIFE — BANCA DISTRIBUTION</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="so-display" id="soDisplay" style="display:none">
+      <div class="so-avatar" id="soAvatarHeader">?</div>
+      <div class="so-info">
+        <div class="name" id="soNameHeader">—</div>
+        <div class="pts" id="soPtsHeader">0 PTS</div>
+      </div>
+    </div>
+    <button class="btn btn-outline btn-sm" onclick="showScreen('soselect')" id="switchBtn" style="display:none">👥</button>
+    <button class="btn btn-gold btn-sm" onclick="showScreen('admin')" id="adminNavBtn" style="display:none">⚙</button>
+    <button class="btn btn-outline btn-sm" onclick="doLogout()" id="logoutBtn" style="display:none">🚪</button>
+  </div>
+</header>
+
+<!-- NAV -->
+<nav id="mainNav" style="display:none">
+  <button class="nav-tab active" onclick="showScreen('dashboard')" data-screen="dashboard"><span class="tab-icon">🎮</span>Dashboard</button>
+  <button class="nav-tab" onclick="showScreen('housie')" data-screen="housie"><span class="tab-icon">🎰</span>Tambola</button>
+  <button class="nav-tab" onclick="showScreen('ludo')" data-screen="ludo"><span class="tab-icon">🎲</span>Ludo</button>
+  <button class="nav-tab" onclick="showScreen('cricket')" data-screen="cricket"><span class="tab-icon">🏏</span>Cricket</button>
+  <button class="nav-tab" onclick="showScreen('treasure')" data-screen="treasure"><span class="tab-icon">🗺️</span>Treasure</button>
+  <button class="nav-tab" onclick="showScreen('space')" data-screen="space"><span class="tab-icon">🚀</span>Space</button>
+  <button class="nav-tab" onclick="showScreen('poker')" data-screen="poker"><span class="tab-icon">🃏</span>Poker</button>
+  <button class="nav-tab" onclick="showScreen('ipl')" data-screen="ipl"><span class="tab-icon">🏆</span>IPL</button>
+  <button class="nav-tab" onclick="showScreen('tasks')" data-screen="tasks"><span class="tab-icon">✅</span>My Tasks</button>
+  <button class="nav-tab" onclick="showScreen('daily')" data-screen="daily"><span class="tab-icon">📅</span>Daily/Weekly</button>
+  <button class="nav-tab" onclick="showScreen('boss')" data-screen="boss"><span class="tab-icon">👹</span>Boss Battle</button>
+  <button class="nav-tab" onclick="showScreen('spin')" data-screen="spin"><span class="tab-icon">🎡</span>Spin Wheel</button>
+  <button class="nav-tab" onclick="showScreen('leaderboard')" data-screen="leaderboard"><span class="tab-icon">📊</span>Leaderboard</button>
+</nav>
+
+<!-- MOBILE BOTTOM NAV -->
+<div class="bottom-nav" id="bottomNav" style="display:none">
+  <div class="bottom-nav-inner">
+    <button class="bn-tab active" onclick="showScreen('dashboard');setActiveBottomTab(this)" data-screen="dashboard">
+      <span class="bn-icon">🎮</span>Home
+    </button>
+    <button class="bn-tab" onclick="showScreen('leaderboard');setActiveBottomTab(this)" data-screen="leaderboard">
+      <span class="bn-icon">📊</span>Board
+    </button>
+    <button class="bn-tab" onclick="showScreen('tasks');setActiveBottomTab(this)" data-screen="tasks">
+      <span class="bn-icon">✅</span>Tasks
+    </button>
+    <button class="bn-tab" onclick="showScreen('ipl');setActiveBottomTab(this)" data-screen="ipl">
+      <span class="bn-icon">🏆</span>IPL
+    </button>
+    <div class="bn-more">
+      <button class="bn-tab" onclick="toggleMoreMenu()" id="moreBtn">
+        <span class="bn-icon">⋯</span>More
+      </button>
+      <div class="bn-more-menu" id="moreMenu">
+        <button class="bn-more-item" onclick="showScreen('housie');closeMoreMenu();setActiveBottomTab(null)">🎰 Tambola</button>
+        <button class="bn-more-item" onclick="showScreen('ludo');closeMoreMenu();setActiveBottomTab(null)">🎲 Ludo</button>
+        <button class="bn-more-item" onclick="showScreen('cricket');closeMoreMenu();setActiveBottomTab(null)">🏏 Cricket</button>
+        <button class="bn-more-item" onclick="showScreen('treasure');closeMoreMenu();setActiveBottomTab(null)">🗺️ Treasure</button>
+        <button class="bn-more-item" onclick="showScreen('space');closeMoreMenu();setActiveBottomTab(null)">🚀 Space</button>
+        <button class="bn-more-item" onclick="showScreen('poker');closeMoreMenu();setActiveBottomTab(null)">🃏 Poker</button>
+        <button class="bn-more-item" onclick="showScreen('daily');closeMoreMenu();setActiveBottomTab(null)">📅 Daily/Weekly</button>
+        <button class="bn-more-item" onclick="showScreen('boss');closeMoreMenu();setActiveBottomTab(null)">👹 Boss Battle</button>
+        <button class="bn-more-item" onclick="showScreen('spin');closeMoreMenu();setActiveBottomTab(null)">🎡 Spin Wheel</button>
+        <button class="bn-more-item" onclick="showScreen('admin');closeMoreMenu();setActiveBottomTab(null)">⚙ Admin</button>
+        <button class="bn-more-item" onclick="doLogout();closeMoreMenu()" style="color:var(--red)">🚪 Logout</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- UPLOAD SCREEN -->
+<div class="screen" id="screen-upload" style="display:none">
+  <div class="upload-screen">
+    <div class="upload-card fade-in">
+      <div class="upload-icon">📊</div>
+      <h2>LOAD ARENA DATA</h2>
+      <p>Upload the SO performance Excel file to power all 8 games. The platform will auto-generate each SO's game state from the data.</p>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-gold" onclick="document.getElementById('xlFile').click()">📂 Upload Excel File</button>
+        <button class="btn btn-outline" onclick="loadDemo()">🎮 Load Demo Data</button>
+      </div>
+      <input type="file" id="xlFile" accept=".xlsx,.xls" style="display:none" onchange="handleFile(this)">
+      <div class="template-note" style="margin-top:1.5rem">
+        <h4>📋 REQUIRED EXCEL COLUMNS</h4>
+        <ul>
+          <li>SO Name <span class="col-badge">SO_Name</span></li>
+          <li>Team / Branch <span class="col-badge">Team</span></li>
+          <li>Policies Issued <span class="col-badge">NOP</span></li>
+          <li>APE (Premium) <span class="col-badge">APE</span></li>
+          <li>Protection Sales <span class="col-badge">Protection</span></li>
+          <li>ULIP Sales <span class="col-badge">ULIP</span></li>
+          <li>Customer Meetings <span class="col-badge">Meetings</span></li>
+          <li>Training Done <span class="col-badge">Training</span></li>
+          <li>Cross-sell Actions <span class="col-badge">Crosssell</span></li>
+          <li>Wrong Submissions <span class="col-badge">Wrong_Sub</span></li>
+          <li>FTR Failures <span class="col-badge">FTR_Fail</span></li>
+          <li>PFR Failures <span class="col-badge">PFR_Fail</span></li>
+          <li>Target NOP / APE / etc. <span class="col-badge">Target_NOP</span> <span class="col-badge">Target_APE</span></li>
+        </ul>
+        <div style="margin-top:0.75rem">
+          <button class="btn btn-outline btn-sm" onclick="downloadTemplate()">⬇ Download Template</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-icon">🏆</div>
+      <h1>BANCA ARENA</h1>
+      <p>CANARA HSBC LIFE INSURANCE — BANCA DISTRIBUTION</p>
+    </div>
+    <div class="login-form">
+      <div class="form-row">
+        <label>Username</label>
+        <input class="login-input" type="text" id="loginUser" placeholder="Enter your username" autocomplete="off">
+      </div>
+      <div class="form-row">
+        <label>Password</label>
+        <input class="login-input" type="password" id="loginPass" placeholder="Enter your password" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="login-btn" onclick="doLogin()">⚡ ENTER ARENA</button>
+      <div class="login-error" id="loginError">❌ Invalid username or password. Please try again.</div>
+    </div>
+    <div class="login-hint">
+      <h4>🎮 Demo Credentials</h4>
+      <div class="login-hint-row"><span>Arvind Kumar</span><span>arvind / arena123</span></div>
+      <div class="login-hint-row"><span>Priya Sharma</span><span>priya / arena123</span></div>
+      <div class="login-hint-row"><span>Rajesh Nair</span><span>rajesh / arena123</span></div>
+      <div class="login-hint-row"><span>Any other SO</span><span>[firstname] / arena123</span></div>
+      <hr class="login-divider">
+      <div class="login-hint-row"><span>Admin Access</span><span>admin / admin@arena</span></div>
+    </div>
+    <div class="admin-login-link">
+      Forgot credentials? Contact your <a onclick="adminDirectLogin()">Arena Admin</a>
+    </div>
+  </div>
+</div>
+
+<!-- SO SELECTOR (hidden — kept for admin use) -->
+<div class="screen" id="screen-soselect" style="display:none">
+  <div class="so-selector fade-in">
+    <h2>⚡ SELECT PROFILE (Admin)</h2>
+    <div class="so-grid" id="soGrid"></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="screen" id="screen-dashboard">
+  <div class="dashboard fade-in">
+    <div class="dash-grid" id="statCards"></div>
+    <div class="games-section">
+      <div class="section-title">🎮 YOUR GAME ARENAS</div>
+      <div class="games-grid" id="gamesGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- INDIVIDUAL GAME SCREENS -->
+<div class="screen" id="screen-housie"><div class="dashboard fade-in" id="housie-full"></div></div>
+<div class="screen" id="screen-ludo"><div class="dashboard fade-in" id="ludo-full"></div></div>
+<div class="screen" id="screen-cricket"><div class="dashboard fade-in" id="cricket-full"></div></div>
+<div class="screen" id="screen-chess"><div class="dashboard fade-in" id="chess-full"></div></div>
+<div class="screen" id="screen-treasure"><div class="dashboard fade-in" id="treasure-full"></div></div>
+<div class="screen" id="screen-space"><div class="dashboard fade-in" id="space-full"></div></div>
+<div class="screen" id="screen-poker"><div class="dashboard fade-in" id="poker-full"></div></div>
+<div class="screen" id="screen-ipl"><div class="dashboard fade-in" id="ipl-full"></div></div>
+
+<!-- DAILY/WEEKLY TASKS -->
+<div class="screen" id="screen-daily">
+  <div class="dashboard fade-in" id="dailyContent"></div>
+</div>
+
+<!-- BOSS BATTLE -->
+<div class="screen" id="screen-boss">
+  <div class="dashboard fade-in" id="bossContent"></div>
+</div>
+
+<!-- SPIN THE WHEEL -->
+<div class="screen" id="screen-spin">
+  <div class="dashboard fade-in" id="spinContent"></div>
+</div>
+
+<!-- TASKS -->
+<div class="screen" id="screen-tasks">
+  <div class="tasks-screen fade-in" id="tasksContent"></div>
+</div>
+
+<!-- LEADERBOARD -->
+<div class="screen" id="screen-leaderboard">
+  <div class="leaderboard-screen fade-in" id="lbContent"></div>
+</div>
+
+<!-- ADMIN -->
+<div class="screen" id="screen-admin">
+  <div class="admin-screen fade-in" id="adminContent"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-icon" id="toastIcon">🏆</div>
+  <div class="toast-text">
+    <div class="toast-title" id="toastTitle">Achievement Unlocked!</div>
+    <div class="toast-msg" id="toastMsg">You earned a reward</div>
+  </div>
+</div>
+
+<script>
+// ==================== STATE ====================
+let allSOs = [];
+let currentSO = null;
+let config = { nop: 10, ape: 5, training: 3, meetings: 20 };
+
+const COLORS = ['var(--gold)','#9c27b0','#ff6b35','#e91e8c','#00ff88','#ffd700','#ff4757','#3f51b5','#009688','#ff9800'];
+const TEAMS = ['Phoenix Falcons','Titan Bulls','Royal Eagles','Storm Riders'];
+const TEAM_COLORS = ['#d0021b','#0d1b3e','#1e7e34','#e67e22'];
+const TEAM_ICONS = ['🦅','🐂','👑','⚡'];
+
+// TASKS is now dynamic — loaded from localStorage or defaults
+// Each task: { id, name, desc, cat, pts, icon, key, target, games[] }
+// games: array of game ids this task appears in: 'housie','ludo','cricket','treasure','space','poker','ipl','all'
+// Each game has its OWN dedicated tasks — no overlap by default
+// Admin can reassign via the Task Library tab
+const DEFAULT_TASKS = [
+
+  // 🎰 HOUSIE — Exact tasks from brief
+  { id:'h_login20',  name:'Login Target by 20th',      desc:'Complete login target by 20th of month',          cat:'Sales',    pts:120, icon:'🎯', key:'nop',   targetVal:10, games:['housie'] },
+  { id:'h_ytp',      name:'Login Young Term Plan',      desc:'Login 1 Young Term Plan policy',                  cat:'Product',  pts:100, icon:'📋', key:'prot',  targetVal:1,  games:['housie'] },
+  { id:'h_trad3',    name:'3 Trad Policies >50k',       desc:'Login 3 Traditional policies with ticket >₹50k', cat:'Product',  pts:150, icon:'💰', key:'ulip',  targetVal:3,  games:['housie'] },
+  { id:'h_iss25',    name:'Achieve Target by 25th',     desc:'Achieve target on issuance by 25th of month',    cat:'Sales',    pts:120, icon:'📅', key:'ape',   targetVal:5,  games:['housie'] },
+  { id:'h_bigcase',  name:'1 Big Ticket ₹3L',           desc:'Login 1 big ticket case of Rs 3,00,000',         cat:'Revenue',  pts:200, icon:'👑', key:'cross', targetVal:1,  games:['housie'] },
+  { id:'h_branch',   name:'100% Branches Activated',    desc:'Activate 100% of the branches mapped',           cat:'Activity', pts:100, icon:'🏦', key:'meet',  targetVal:20, games:['housie'] },
+  { id:'h_visit20',  name:'20 Branch Visits',           desc:'Complete 20 branch visits for the month',        cat:'Activity', pts:80,  icon:'🚗', key:'train', targetVal:3,  games:['housie'] },
+  { id:'h_bd360',    name:'Convert BD360 Lead',         desc:'Convert 1 policy from BD 360 leads',             cat:'Sales',    pts:100, icon:'🔄', key:'ref',   targetVal:1,  games:['housie'] },
+
+  // 🏏 CRICKET — Quality & compliance tasks (runs + wickets)
+  { id:'c_ftr',    name:'FTR Submission',     desc:'Submit cases with First Time Right quality',   cat:'Quality',  pts:150, icon:'✅', key:'ftr',   targetVal:8,  games:['cricket'] },
+  { id:'c_pfr',    name:'PFR Compliance',     desc:'Meet Policy First Request compliance target',  cat:'Quality',  pts:120, icon:'📊', key:'pfr',   targetVal:5,  games:['cricket'] },
+  { id:'c_nop',    name:'Policies Issued',    desc:'Hit policy issuance target for the month',     cat:'Sales',    pts:100, icon:'📋', key:'nop',   targetVal:10, games:['cricket'] },
+  { id:'c_meet',   name:'Branch Meetings',    desc:'Conduct branch-level meetings with bank staff',cat:'Activity', pts:60,  icon:'🏦', key:'meet',  targetVal:20, games:['cricket'] },
+  { id:'c_ape',    name:'Revenue Target',     desc:'Achieve monthly APE target',                   cat:'Revenue',  pts:130, icon:'💰', key:'ape',   targetVal:5,  games:['cricket'] },
+
+  // 🎲 LUDO — 4 token groups, one task cluster per token
+  { id:'l_nop',    name:'Policy Issuances',   desc:'Issue new policies this month',                cat:'Sales',    pts:100, icon:'📋', key:'nop',   targetVal:10, games:['ludo'] },
+  { id:'l_ape',    name:'APE Collection',     desc:'Collect premium above target',                 cat:'Revenue',  pts:120, icon:'💰', key:'ape',   targetVal:5,  games:['ludo'] },
+  { id:'l_prot',   name:'Protection',         desc:'Sell protection policies',                     cat:'Product',  pts:110, icon:'🛡️', key:'prot',  targetVal:2,  games:['ludo'] },
+  { id:'l_ulip',   name:'ULIP',              desc:'Sell ULIP products',                            cat:'Product',  pts:100, icon:'📈', key:'ulip',  targetVal:2,  games:['ludo'] },
+  { id:'l_meet',   name:'Meetings',           desc:'Customer meetings completed',                  cat:'Activity', pts:60,  icon:'🤝', key:'meet',  targetVal:20, games:['ludo'] },
+  { id:'l_train',  name:'Training',           desc:'Complete training sessions',                   cat:'Learn',    pts:70,  icon:'🎓', key:'train', targetVal:3,  games:['ludo'] },
+  { id:'l_cross',  name:'Cross-sell',         desc:'Cross-sell to existing customers',             cat:'Sales',    pts:80,  icon:'🔄', key:'cross', targetVal:3,  games:['ludo'] },
+
+  // 🗺️ TREASURE HUNT — Journey milestones (6 stops)
+  { id:'t_meet',   name:'First Contact',      desc:'Complete initial customer meetings',           cat:'Activity', pts:50,  icon:'🤝', key:'meet',  targetVal:20, games:['treasure'] },
+  { id:'t_nop',    name:'First Policy',       desc:'Issue your first batch of policies',           cat:'Sales',    pts:100, icon:'📋', key:'nop',   targetVal:10, games:['treasure'] },
+  { id:'t_prot',   name:'Protection Done',    desc:'Sell protection — unlock next stop',           cat:'Product',  pts:110, icon:'🛡️', key:'prot',  targetVal:2,  games:['treasure'] },
+  { id:'t_ape',    name:'Revenue Achieved',   desc:'Hit APE target — major milestone',             cat:'Revenue',  pts:130, icon:'💰', key:'ape',   targetVal:5,  games:['treasure'] },
+  { id:'t_cross',  name:'Cross-sell Done',    desc:'Complete cross-sell actions',                  cat:'Sales',    pts:80,  icon:'🔄', key:'cross', targetVal:3,  games:['treasure'] },
+  { id:'t_train',  name:'Fully Trained',      desc:'Complete all training for the treasure!',      cat:'Learn',    pts:70,  icon:'🎓', key:'train', targetVal:3,  games:['treasure'] },
+
+  // 🚀 SPACE MISSION — Fuel from diverse actions
+  { id:'s_nop',    name:'Policy Launch',      desc:'Issue policies — collect rocket fuel',         cat:'Sales',    pts:100, icon:'📋', key:'nop',   targetVal:10, games:['space'] },
+  { id:'s_ulip',   name:'ULIP Orbit',         desc:'Sell ULIPs to power the mission',              cat:'Product',  pts:100, icon:'📈', key:'ulip',  targetVal:2,  games:['space'] },
+  { id:'s_train',  name:'Mission Training',   desc:'Complete training before liftoff',             cat:'Learn',    pts:80,  icon:'🎓', key:'train', targetVal:3,  games:['space'] },
+  { id:'s_ape',    name:'Fuel Collection',    desc:'Hit revenue target to fuel the rocket',        cat:'Revenue',  pts:120, icon:'💰', key:'ape',   targetVal:5,  games:['space'] },
+  { id:'s_cross',  name:'Booster Pack',       desc:'Cross-sell for extra thrust',                  cat:'Sales',    pts:80,  icon:'🔄', key:'cross', targetVal:3,  games:['space'] },
+
+  // 🃏 POKER — Cards from quality completions
+  { id:'p_ftr',    name:'FTR Ace',            desc:'Submit cases First Time Right',                cat:'Quality',  pts:150, icon:'✅', key:'ftr',   targetVal:8,  games:['poker'] },
+  { id:'p_nop',    name:'Policy King',        desc:'Hit policy count target',                      cat:'Sales',    pts:100, icon:'📋', key:'nop',   targetVal:10, games:['poker'] },
+  { id:'p_ape',    name:'Revenue Queen',      desc:'Achieve APE collection target',                cat:'Revenue',  pts:130, icon:'💰', key:'ape',   targetVal:5,  games:['poker'] },
+  { id:'p_prot',   name:'Protection Jack',    desc:'Sell protection policies',                     cat:'Product',  pts:110, icon:'🛡️', key:'prot',  targetVal:2,  games:['poker'] },
+  { id:'p_meet',   name:'Meeting Joker',      desc:'Complete customer meetings',                   cat:'Activity', pts:60,  icon:'🤝', key:'meet',  targetVal:20, games:['poker'] },
+
+  // 🏆 IPL FANTASY — Team contribution tasks
+  { id:'i_nop',    name:'Team Runs',          desc:'Policies issued — score runs for your team',   cat:'Sales',    pts:100, icon:'📋', key:'nop',   targetVal:10, games:['ipl'] },
+  { id:'i_ape',    name:'Power Play',         desc:'APE target — franchise power play bonus',      cat:'Revenue',  pts:130, icon:'💰', key:'ape',   targetVal:5,  games:['ipl'] },
+  { id:'i_ulip',   name:'Sixer Shot',         desc:'ULIP sales — hit a six for your team',         cat:'Product',  pts:100, icon:'📈', key:'ulip',  targetVal:2,  games:['ipl'] },
+  { id:'i_meet',   name:'Field Work',         desc:'Meetings — your fielding contribution',        cat:'Activity', pts:60,  icon:'🤝', key:'meet',  targetVal:20, games:['ipl'] },
+  { id:'i_cross',  name:'All-rounder',        desc:'Cross-sell — the team all-rounder stat',       cat:'Sales',    pts:80,  icon:'🔄', key:'cross', targetVal:3,  games:['ipl'] },
+];
+
+function loadTasksFromStorage() {
+  try {
+    const saved = localStorage.getItem('bancaArena_tasks');
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (parsed && parsed.length) {
+        // Ensure every task has a valid games array
+        return parsed.map(t => ({
+          ...t,
+          games: Array.isArray(t.games) && t.games.length ? t.games : ['all']
+        }));
+      }
+    }
+  } catch(e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_TASKS));
+}
+
+function saveTasksToStorage(tasks) {
+  try { localStorage.setItem('bancaArena_tasks', JSON.stringify(tasks)); } catch(e) {}
+}
+
+let TASKS = loadTasksFromStorage();
+
+// Helper: get tasks for a specific game
+function getTasksForGame(gameId) {
+  return TASKS.filter(t => 
+    Array.isArray(t.games) && (t.games.includes(gameId) || t.games.includes('all'))
+  );
+}
+
+// Always use this to check if a task is done — looks up by id not key
+function isDone(so, task) {
+  return !!(so.tasks[task.id] && so.tasks[task.id].done);
+}
+function taskEntry(so, task) {
+  return so.tasks[task.id] || { val:0, target: task.targetVal||1, done:false };
+}
+
+// Chess ranks
+const CHESS_RANKS = ['♟ Pawn','♞ Knight','♝ Bishop','♜ Rook','♛ Queen','♚ King'];
+const CHESS_ICONS = ['♟','♞','♝','♜','♛','♚'];
+
+// Treasure stops
+const TREASURE_STOPS = [
+  {name:'Village', icon:'🏘'},
+  {name:'Forest',  icon:'🌲'},
+  {name:'River',   icon:'🌊'},
+  {name:'Cave',    icon:'⛰'},
+  {name:'Jungle',  icon:'🌿'},
+  {name:'Desert',  icon:'🏜'},
+  {name:'Ruins',   icon:'🏛'},
+  {name:'Mountain',icon:'🗻'},
+  {name:'Volcano', icon:'🌋'},
+  {name:'Treasure',icon:'💎'},
+];
+
+// Space planets
+const SPACE_STOPS = [
+  {name:'Moon',    icon:'🌕', x:'12%'},
+  {name:'Mars',    icon:'🔴', x:'30%'},
+  {name:'Jupiter', icon:'🟠', x:'52%'},
+  {name:'Saturn',  icon:'💫', x:'72%'},
+  {name:'Galaxy',  icon:'🌌', x:'90%'},
+];
+
+// Poker hands
+const POKER_HANDS = ['High Card','One Pair','Two Pair','Three of a Kind','Straight','Flush','Full House','Four of a Kind','Royal Flush'];
+const SUITS = ['♠','♥','♦','♣'];
+const VALUES = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+
+// ==================== STARS ====================
+function initStars() {
+  const sf = document.getElementById('starfield');
+  for (let i = 0; i < 60; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2.5 + 0.5;
+    s.style.cssText = `width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;animation-duration:${2+Math.random()*4}s;animation-delay:${Math.random()*4}s;`;
+    sf.appendChild(s);
+  }
+}
+initStars();
+
+// ==================== NAV ====================
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+    s.style.display = 'none';
+  });
+  const target = document.getElementById('screen-' + name);
+  if (target) { target.style.display = 'block'; target.classList.add('active'); }
+  document.querySelectorAll('.nav-tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.screen === name);
+  });
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'housie') renderHousieFull();
+  if (name === 'ludo') renderLudoFull();
+  if (name === 'cricket') renderCricketFull();
+  if (name === 'chess') renderChessFull();
+  if (name === 'treasure') renderTreasureFull();
+  if (name === 'space') renderSpaceFull();
+  if (name === 'poker') renderPokerFull();
+  if (name === 'ipl') renderIPLFull();
+  if (name === 'tasks') renderTasks();
+  if (name === 'daily') renderDailyWeekly('daily');
+  if (name === 'boss') renderBossBattle();
+  if (name === 'spin') renderSpinWheel();
+  if (name === 'leaderboard') renderLeaderboard();
+  if (name === 'admin') renderAdmin();
+}
+
+// ==================== FILE HANDLING ====================
+function handleFile(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const wb = XLSX.read(e.target.result, { type: 'array' });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const data = XLSX.utils.sheet_to_json(ws);
+    processSOs(data);
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function processSOs(data) {
+  allSOs = data.map((row, i) => {
+    const nop   = +row['NOP']        || 0;
+    const ape   = +row['APE']        || 0;
+    const prot  = +row['Protection'] || 0;
+    const ulip  = +row['ULIP']       || 0;
+    const meet  = +row['Meetings']   || 0;
+    const train = +row['Training']   || 0;
+    const cross = +row['Crosssell']  || 0;
+    const tNOP  = +row['Target_NOP'] || config.nop;
+    const tAPE  = +row['Target_APE'] || config.ape;
+    const wrongSub = +row['Wrong_Sub'] || 0;
+    const ftrFail  = +row['FTR_Fail']  || 0;
+    const pfrFail  = +row['PFR_Fail']  || 0;
+    return buildSO(row['SO_Name'] || `SO ${i+1}`, row['Team'] || TEAMS[i%4], i, nop, ape, prot, ulip, meet, train, cross, tNOP, tAPE, wrongSub, ftrFail, pfrFail);
+  });
+  afterLoad();
+  showToast('✅', allSOs.length + ' SOs Loaded', 'Use your credentials to log in to the Arena.');
+}
+
+function buildSO(name, team, i, nop, ape, prot, ulip, meet, train, cross, tNOP, tAPE, wrongSub=0, ftrFail=0, pfrFail=0) {
+  // Store raw values so tasks can be rebuilt when task config changes
+  const _raw = { nop, ape, prot, ulip, meet, train, cross };
+
+  // Build task completion — keyed ONLY by task.id to keep game tasks separate
+  const tasks = {};
+  TASKS.forEach(t => {
+    const val = _raw[t.key] !== undefined ? _raw[t.key] : 0;
+    const tgt = t.key === 'nop' ? tNOP : t.key === 'ape' ? tAPE : (t.targetVal || 1);
+    tasks[t.id] = { val, target: tgt, done: val >= tgt };
+  });
+
+  const completedCount = TASKS.filter(t => tasks[t.id] && tasks[t.id].done).length;
+  const totalPts = TASKS.reduce((s, t) => tasks[t.id] && tasks[t.id].done ? s + t.pts : s, 0);
+  const teamIdx = TEAMS.indexOf(team) >= 0 ? TEAMS.indexOf(team) : i % 4;
+  return { name, team, teamIdx, color: COLORS[i % COLORS.length], tasks, completedCount, totalPts, rawIdx: i, wrongSub, ftrFail, pfrFail, _raw, _tNOP: tNOP, _tAPE: tAPE };
+}
+
+// ==================== LOGIN SYSTEM ====================
+// Credentials map: username -> { password, soName (null = admin) }
+let CREDENTIALS = {};  // built after demo/excel load
+
+function buildCredentials() {
+  CREDENTIALS = {};
+  // Admin always present
+  CREDENTIALS['admin'] = { password: 'admin@arena', role: 'admin', soName: null };
+  // Build one credential per SO: first name lowercase as username, arena123 as password
+  allSOs.forEach(so => {
+    const uname = so.name.split(' ')[0].toLowerCase();
+    CREDENTIALS[uname] = { password: 'arena123', role: 'so', soName: so.name };
+  });
+}
+
+function doLogin() {
+  const user = document.getElementById('loginUser').value.trim().toLowerCase().replace(/\s+/g,'');
+  const pass = document.getElementById('loginPass').value.trim();
+  const err  = document.getElementById('loginError');
+  err.style.display = 'none';
+
+  if (!allSOs.length) { loadDemoSilent(); }
+  buildCredentials(); // always rebuild fresh before checking
+
+  const cred = CREDENTIALS[user];
+  if (!cred || cred.password !== pass) {
+    err.style.display = 'block';
+    document.getElementById('loginPass').value = '';
+    document.getElementById('loginPass').focus();
+    return;
+  }
+
+  // Hide login screen
+  document.getElementById('loginScreen').style.display = 'none';
+  document.getElementById('mainHeader').style.display = 'flex';
+  document.getElementById('mainNav').style.display = 'flex';
+  document.getElementById('bottomNav').style.display = 'block';
+  document.getElementById('soDisplay').style.display = 'flex';
+  document.getElementById('logoutBtn').style.display = 'block';
+
+  if (cred.role === 'admin') {
+    // Admin sees everything
+    document.getElementById('switchBtn').style.display = 'block';
+    document.getElementById('adminNavBtn').style.display = 'block';
+    document.getElementById('soAvatarHeader').textContent = '⚙';
+    document.getElementById('soAvatarHeader').style.background = '#9c27b0';
+    document.getElementById('soNameHeader').textContent = 'Admin';
+    document.getElementById('soPtsHeader').textContent = 'FULL ACCESS';
+    // Admin lands on SO selector
+    showSOSelect();
+  } else {
+    // Regular SO — go straight to their dashboard
+    document.getElementById('adminNavBtn').style.display = 'none';
+    document.getElementById('switchBtn').style.display = 'none';
+    const soIdx = allSOs.findIndex(s => s.name === cred.soName);
+    selectSO(soIdx >= 0 ? soIdx : 0);
+  }
+}
+
+function doLogout() {
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('mainHeader').style.display = 'none';
+  document.getElementById('mainNav').style.display = 'none';
+  document.getElementById('bottomNav').style.display = 'none';
+  document.getElementById('soDisplay').style.display = 'none';
+  document.getElementById('logoutBtn').style.display = 'none';
+  document.getElementById('switchBtn').style.display = 'none';
+  document.getElementById('adminNavBtn').style.display = 'none';
+  document.getElementById('loginUser').value = '';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginError').style.display = 'none';
+  // Hide all screens
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  currentSO = null;
+}
+
+function adminDirectLogin() {
+  document.getElementById('loginUser').value = 'admin';
+  document.getElementById('loginPass').value = '';
+  document.getElementById('loginPass').focus();
+}
+
+function afterLoad() {
+  buildCredentials();
+  // Update hint panel with actual first names
+  const hintRows = allSOs.slice(0,3).map(so => {
+    const uname = so.name.split(' ')[0].toLowerCase();
+    return `<div class="login-hint-row"><span>${so.name}</span><span>${uname} / arena123</span></div>`;
+  }).join('');
+  const hintBox = document.querySelector('.login-hint');
+  if (hintBox) {
+    hintBox.innerHTML = `
+      <h4>🎮 Demo Credentials</h4>
+      ${hintRows}
+      <div class="login-hint-row"><span>Any other SO</span><span>[firstname] / arena123</span></div>
+      <hr class="login-divider">
+      <div class="login-hint-row"><span>Admin Access</span><span>admin / admin@arena</span></div>`;
+  }
+}
+
+function showSOSelect() {
+  showScreen('soselect');
+  document.getElementById('screen-soselect').style.display = 'block';
+  const grid = document.getElementById('soGrid');
+  grid.innerHTML = allSOs.map((so, i) => `
+    <div class="so-card fade-in" style="animation-delay:${i*0.05}s" onclick="selectSO(${i})">
+      <div class="avatar" style="background:${so.color}">${so.name.charAt(0)}</div>
+      <div class="so-name">${so.name}</div>
+      <div class="so-team">${TEAM_ICONS[so.teamIdx]} ${so.team}</div>
+      <div class="so-pts">${so.totalPts} PTS</div>
+    </div>
+  `).join('');
+}
+
+function selectSO(i) {
+  currentSO = allSOs[i];
+  document.getElementById('soAvatarHeader').textContent = currentSO.name.charAt(0);
+  document.getElementById('soAvatarHeader').style.background = currentSO.color;
+  document.getElementById('soNameHeader').textContent = currentSO.name;
+  document.getElementById('soPtsHeader').textContent = currentSO.totalPts + ' PTS';
+  showScreen('dashboard');
+  showToast('🎮', 'Welcome, ' + currentSO.name + '!', 'Your arena is ready. Let the games begin!');
+}
+
+function switchSO() { showSOSelect(); }
+
+// ==================== DEMO DATA ====================
+function loadDemoSilent() {
+  // Fixed demo data — consistent every load, tells a realistic story
+  // [name, team, nop, ape, prot, ulip, meet, train, cross, wrongSub, ftrFail, pfrFail]
+  // Targets: NOP=10, APE=5
+  const DEMO = [
+    // Phoenix Falcons — strong team
+    ['Arvind Kumar',  'Phoenix Falcons', 13, 6.5, 3, 2, 22, 3, 4, 0, 0, 0],  // Star — all tasks done
+    ['Priya Sharma',  'Phoenix Falcons', 11, 5.8, 2, 3, 20, 3, 3, 0, 1, 0],  // Strong — 1 FTR slip
+    ['Rajesh Nair',   'Phoenix Falcons',  7, 4.2, 1, 1, 15, 2, 2, 1, 0, 0],  // Mid — few tasks pending
+
+    // Titan Bulls — mixed
+    ['Sunita Patel',  'Titan Bulls',     12, 5.5, 3, 2, 24, 3, 4, 0, 0, 0],  // Star
+    ['Mohan Verma',   'Titan Bulls',      6, 3.0, 1, 0, 12, 1, 1, 2, 1, 1],  // Struggling — 4 wickets!
+    ['Deepa Iyer',    'Titan Bulls',      9, 4.8, 2, 2, 18, 2, 3, 0, 0, 0],  // Near target
+
+    // Royal Eagles — average team
+    ['Sanjay Rao',    'Royal Eagles',    10, 5.0, 2, 1, 20, 3, 3, 1, 0, 0],  // Just at target
+    ['Anita Singh',   'Royal Eagles',     5, 2.5, 1, 1, 10, 1, 1, 0, 2, 0],  // Below par
+    ['Kiran Mehta',   'Royal Eagles',     8, 4.0, 2, 2, 17, 2, 2, 0, 1, 1],  // Mid performer
+
+    // Storm Riders — competitive
+    ['Vijay Pillai',  'Storm Riders',    14, 7.2, 4, 3, 25, 3, 5, 0, 0, 0],  // Top performer overall
+    ['Lakshmi Bhat',  'Storm Riders',     9, 4.5, 2, 2, 19, 3, 2, 1, 0, 0],  // Close to target
+    ['Rohit Gupta',   'Storm Riders',     3, 1.8, 0, 0,  8, 0, 1, 2, 2, 1],  // Needs improvement
+  ];
+  allSOs = DEMO.map(([name, team, nop, ape, prot, ulip, meet, train, cross, wrongSub, ftrFail, pfrFail], i) =>
+    buildSO(name, team, i, nop, ape, prot, ulip, meet, train, cross, 10, 5, wrongSub, ftrFail, pfrFail)
+  );
+  buildCredentials();
+}
+
+function loadDemo() {
+  loadDemoSilent();
+  afterLoad();
+  showToast('✅', 'Demo Data Loaded', 'Use the credentials shown below to log in.');
+}
+
+// ==================== DASHBOARD ====================
+function renderDashboard() {
+  if (!currentSO) return;
+  const so = currentSO;
+  const rank = [...allSOs].sort((a,b)=>b.totalPts-a.totalPts).findIndex(s=>s.name===so.name)+1;
+  const pct = Math.round(so.completedCount / TASKS.length * 100);
+
+  document.getElementById('statCards').innerHTML = `
+    <div class="stat-card stat-gold fade-in">
+      <div class="label">Total Points</div>
+      <div class="value val-gold">${so.totalPts}</div>
+      <div class="sub">Reward Points Earned</div>
+    </div>
+    <div class="stat-card stat-neon fade-in" style="animation-delay:0.05s">
+      <div class="label">Arena Rank</div>
+      <div class="value val-neon">#${rank}</div>
+      <div class="sub">of ${allSOs.length} SOs</div>
+    </div>
+    <div class="stat-card stat-green fade-in" style="animation-delay:0.1s">
+      <div class="label">Tasks Done</div>
+      <div class="value val-green">${so.completedCount}/${TASKS.length}</div>
+      <div class="sub">${pct}% completion rate</div>
+    </div>
+    <div class="stat-card stat-purple fade-in" style="animation-delay:0.15s">
+      <div class="label">Team</div>
+      <div class="value" style="font-size:1.5rem;color:var(--text2)">${TEAM_ICONS[so.teamIdx]}</div>
+      <div class="sub">${so.team}</div>
+    </div>
+  `;
+
+  document.getElementById('gamesGrid').innerHTML = `
+    ${renderHousieCard(so)}
+    ${renderLudoCard(so)}
+    ${renderCricketCard(so)}
+    ${renderTreasureCard(so)}
+    ${renderSpaceCard(so)}
+    ${renderPokerCard(so)}
+    ${renderIPLCard(so)}
+    ${renderBossCard(so)}
+    ${renderSpinCard(so)}
+  `;
+}
+
+// ==================== HOUSIE / TAMBOLA ====================
+// Real tambola: 3 rows x 6 cols = 18 cells, only 8 tasks placed randomly, rest blank
+// Seeded random per SO name so same SO always gets same ticket
+function seededRand(seed) {
+  let s = seed;
+  return function() {
+    s = (s * 1664525 + 1013904223) & 0xffffffff;
+    return (s >>> 0) / 0xffffffff;
+  };
+}
+
+function getHousieGrid(so) {
+  const ROWS = 3, COLS = 6, TOTAL = ROWS * COLS; // 18 cells
+
+  // Use tasks assigned to housie game
+  const gameTasks = getTasksForGame('housie');
+  const TASK_COUNT = Math.min(8, gameTasks.length);
+
+  // Seed from SO name for consistency
+  let seed = 0;
+  for (let i = 0; i < so.name.length; i++) seed += so.name.charCodeAt(i) * (i + 1);
+  const rand = seededRand(seed);
+
+  // Pick TASK_COUNT random positions out of 18
+  const positions = Array.from({length: TOTAL}, (_, i) => i);
+  for (let i = positions.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [positions[i], positions[j]] = [positions[j], positions[i]];
+  }
+  const chosen = positions.slice(0, TASK_COUNT).sort((a, b) => a - b);
+
+  const cells = Array(TOTAL).fill(null).map(() => ({ blank: true, done: false }));
+  chosen.forEach((pos, i) => {
+    const task = gameTasks[i % gameTasks.length];
+    const done = isDone(so, task);
+    cells[pos] = { key: task.key, label: task.icon + ' ' + task.name.split(' ')[0], done, blank: false };
+  });
+  return cells;
+}
+
+function getHousieAchievements(cells) {
+  const COLS = 6;
+  // Early 5 = first row of 6 complete (any non-blank cells in row done)
+  const rowTaskCells = (r) => cells.slice(r*6, r*6+6).filter(c => !c.blank);
+  const rowDone = (r) => { const tc = rowTaskCells(r); return tc.length > 0 && tc.every(c => c.done); };
+  let lines = 0;
+  for (let r = 0; r < 3; r++) if (rowDone(r)) lines++;
+  // Corners = 4 corner task cells all done
+  const cornerPositions = [0, 5, 12, 17];
+  const cornerCells = cornerPositions.map(p => cells[p]).filter(c => !c.blank);
+  const corners = cornerCells.length === 4 && cornerCells.every(c => c.done);
+  // Full house = all 8 task cells done
+  const taskCells = cells.filter(c => !c.blank);
+  const fullHouse = taskCells.length > 0 && taskCells.every(c => c.done);
+  return { lines, corners, fullHouse };
+}
+
+function renderHousieCard(so) {
+  const cells = getHousieGrid(so);
+  const ach = getHousieAchievements(cells);
+  const taskCells = cells.filter(c => !c.blank);
+  const doneCells = taskCells.filter(c => c.done).length;
+  return `
+    <div class="game-card" onclick="showScreen('housie')" style="cursor:pointer">
+      <div class="game-header" style="background:var(--navy)">
+        <div class="game-icon" style="background:var(--bg);border-color:var(--border2)">🎰</div>
+        <div>
+          <div class="game-title" style="color:var(--navy)">TAMBOLA / HOUSIE</div>
+          <div class="game-subtitle">Fill your ticket — Line, Corners, Full House!</div>
+        </div>
+        <div class="game-pts">${ach.fullHouse?'🏆 FULL HOUSE':ach.corners?'⭐ CORNERS':ach.lines>0?'📋 '+ach.lines+' LINE':doneCells+'/8'}</div>
+      </div>
+      <div class="game-body">
+        <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin-bottom:0.75rem">
+          ${cells.map(c => c.blank
+            ? `<div style="aspect-ratio:1;border-radius:6px;background:var(--bg);border:1px solid var(--bg3)"></div>`
+            : `<div style="aspect-ratio:1;border-radius:6px;background:${c.done?'rgba(200,169,110,0.082)':'var(--bg3)'};border:1px solid ${c.done?'var(--green)':'var(--border)'};display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;transition:all 0.3s">
+                <div style="font-size:0.85rem">${c.label.split(' ')[0]}</div>
+                <div style="font-size:0.5rem;color:${c.done?'var(--green)':'var(--text2)'};text-align:center;line-height:1.1">${c.done?'✓':c.label.split(' ').slice(1).join(' ').substring(0,5)}</div>
+              </div>`
+          ).join('')}
+        </div>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap">
+          <span class="badge ${ach.lines?'badge-earned':'badge-locked'}">${ach.lines?'✓':''} Line ${ach.lines?'(+100pts)':'= 100pts'}</span>
+          <span class="badge ${ach.corners?'badge-earned':'badge-locked'}">${ach.corners?'✓':''} Corners ${ach.corners?'(+200pts)':'= 200pts'}</span>
+          <span class="badge ${ach.fullHouse?'badge-earned':'badge-locked'}">${ach.fullHouse?'🏆':''} Full House ${ach.fullHouse?'(+500pts)':'= 500pts'}</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderHousieFull() {
+  if (!currentSO) return;
+  const so = currentSO;
+  const cells = getHousieGrid(so);
+  const ach = getHousieAchievements(cells);
+  const taskCells = cells.filter(c => !c.blank);
+  const doneCells = taskCells.filter(c => c.done).length;
+  document.getElementById('housie-full').innerHTML = `
+    <div class="section-title">🎰 TAMBOLA / HOUSIE ARENA</div>
+    <div style="max-width:680px;margin:0 auto">
+
+      <div style="background:var(--panel);border:2px solid var(--border);border-radius:16px;padding:1.5rem;margin-bottom:1.25rem">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+          <div style="font-family:'Orbitron',sans-serif;font-size:0.8rem;color:var(--navy)">🎫 YOUR TICKET</div>
+          <div style="font-size:0.8rem;color:var(--text2)">${doneCells}/8 tasks complete</div>
+        </div>
+        <div class="grid-6">
+          ${cells.map(c => c.blank
+            ? `<div style="height:70px;border-radius:8px;background:var(--bg);border:1px solid #111"></div>`
+            : `<div style="height:70px;border-radius:8px;background:${c.done?'rgba(200,169,110,0.082)':'var(--bg3)'};border:2px solid ${c.done?'var(--green)':'var(--border)'};display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px;text-align:center;transition:all 0.3s;box-shadow:${c.done?'0 0 10px rgba(200,169,110,0.12)':'none'}">
+                <div style="font-size:1.3rem">${c.label.split(' ')[0]}</div>
+                <div style="font-size:0.6rem;color:${c.done?'var(--green)':'var(--text2)'};margin-top:3px;line-height:1.2">${c.label.split(' ').slice(1).join(' ')}</div>
+                ${c.done?'<div style="font-size:0.6rem;color:var(--green);font-weight:700">✓ DONE</div>':''}
+              </div>`
+          ).join('')}
+        </div>
+      </div>
+
+      <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:1.25rem">
+        <div class="section-title" style="margin-bottom:0.75rem">📖 HOW TO PLAY</div>
+        <div style="font-size:0.82rem;color:var(--text2);line-height:1.8">
+          Each SO gets a unique 3×6 ticket with <strong style="color:var(--text)">8 tasks</strong> placed randomly — blank cells are just empty (like real Tambola).<br>
+          ✅ Complete a task in real life → that cell gets marked ✓<br>
+          🏆 <strong style="color:var(--navy)">LINE</strong> = All task cells in any row marked → <strong style="color:var(--navy)">+100 pts</strong><br>
+          ⭐ <strong style="color:var(--neon)">CORNERS</strong> = All 4 corner task cells marked → <strong style="color:var(--neon)">+200 pts</strong><br>
+          🎰 <strong style="color:var(--navy)">FULL HOUSE</strong> = All 8 task cells marked → <strong style="color:var(--navy)">+500 pts JACKPOT</strong>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:1.25rem">
+        <div class="stat-card ${ach.lines?'stat-green':''}">
+          <div class="label">Line</div>
+          <div class="value ${ach.lines?'val-green':'val-purple'}">${ach.lines?'✓':'—'}</div>
+          <div class="sub">${ach.lines?'+100 pts earned':'Complete 1 full row'}</div>
+        </div>
+        <div class="stat-card ${ach.corners?'stat-gold':''}">
+          <div class="label">Corners</div>
+          <div class="value ${ach.corners?'val-gold':'val-purple'}">${ach.corners?'✓':'—'}</div>
+          <div class="sub">${ach.corners?'+200 pts earned':'All 4 corners done'}</div>
+        </div>
+        <div class="stat-card ${ach.fullHouse?'stat-neon':''}">
+          <div class="label">Full House</div>
+          <div class="value ${ach.fullHouse?'val-neon':'val-purple'}">${ach.fullHouse?'🏆':'—'}</div>
+          <div class="sub">${ach.fullHouse?'+500 pts JACKPOT':'All 8 tasks done'}</div>
+        </div>
+      </div>
+
+      <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1rem">
+        <div class="section-title" style="margin-bottom:0.75rem">YOUR 8 TASKS</div>
+        ${taskCells.map(c => {
+          const task = TASKS.find(t => t.key === c.key);
+          return `<div style="display:flex;align-items:center;gap:0.75rem;padding:0.5rem 0;border-bottom:1px solid var(--border)">
+            <span style="font-size:1.2rem">${task.icon}</span>
+            <span style="flex:1;font-size:0.85rem">${task.name}</span>
+            <span style="font-size:0.8rem;color:${c.done?'var(--green)':'var(--text3)'}">${c.done?'✓ Marked':'○ Pending'}</span>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+}
+
+// ==================== LUDO ====================
+function getLudoState(so) {
+  // Distribute ludo-assigned tasks across 4 tokens dynamically
+  const ludoTasks = getTasksForGame('ludo');
+  const tokenDefs = [
+    { icon:'🔵', color:'var(--gold)' }, { icon:'🔴', color:'var(--gold2)' },
+    { icon:'🟢', color:'var(--gold)' }, { icon:'🟡', color:'var(--gold2)' },
+  ];
+  // Split tasks into 4 groups as evenly as possible
+  const tokens = tokenDefs.map((td, i) => {
+    const chunk = ludoTasks.filter((_, idx) => idx % 4 === i);
+    return { ...td, taskObjs: chunk, tasks: chunk.map(t => t.key), label: 'Token '+(i+1) };
+  });
+  return tokens.map(tok => {
+    const done  = tok.taskObjs.filter(t => isDone(so, t)).length;
+    const total = tok.tasks.length;
+    return { ...tok, done, total, home: done === total };
+  });
+}
+
+function renderLudoCard(so) {
+  const tokens = getLudoState(so);
+  const homeCount = tokens.filter(t => t.home).length;
+  return `
+    <div class="game-card" onclick="showScreen('ludo')" style="cursor:pointer">
+      <div class="game-header" style="background:var(--navy)">
+        <div class="game-icon" style="background:var(--bg);border-color:var(--border2)">🎲</div>
+        <div>
+          <div class="game-title" style="color:var(--navy)">LUDO QUEST</div>
+          <div class="game-subtitle">Move all 4 tokens home!</div>
+        </div>
+        <div class="game-pts">${homeCount}/4 HOME</div>
+      </div>
+      <div class="game-body">
+        <div class="ludo-board">
+          ${tokens.map(t=>`
+            <div class="ludo-token ${t.home?'home':t.done>0?'active':''}">
+              <div style="font-size:1.4rem">${t.icon}</div>
+              <div style="font-size:0.55rem;color:var(--text2);position:absolute;bottom:4px">${t.done}/${t.total}</div>
+            </div>`).join('')}
+        </div>
+        <div class="ludo-progress"><div class="ludo-progress-fill" style="width:${Math.round(homeCount/4*100)}%"></div></div>
+        <div style="font-size:0.8rem;color:var(--text2)">${homeCount===4?'🏆 All tokens home! Victory!':homeCount+' of 4 tokens home'}</div>
+      </div>
+    </div>`;
+}
+
+function renderLudoFull() {
+  if (!currentSO) return;
+  const so = currentSO;
+  const tokens = getLudoState(so);
+  const homeCount = tokens.filter(t=>t.home).length;
+  document.getElementById('ludo-full').innerHTML = `
+    <div class="section-title">🎲 LUDO QUEST ARENA</div>
+    <div style="max-width:600px;margin:0 auto">
+      <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:1.25rem">
+        <div class="section-title" style="margin-bottom:0.75rem">📖 HOW TO PLAY</div>
+        <div style="font-size:0.82rem;color:var(--text2);line-height:1.8">
+          You have <strong style="color:var(--text)">4 tokens</strong>, each linked to a group of tasks.<br>
+          ✅ Complete all tasks for a token → Token reaches <strong style="color:var(--green)">HOME 🏠</strong><br>
+          🏆 All 4 tokens home = <strong style="color:var(--navy)">VICTORY + bonus points!</strong>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:1.25rem">
+        ${tokens.map(tok=>`
+          <div class="stat-card" style="border-color:${tok.home?'var(--green)':tok.done>0?tok.color:'var(--border)'}">
+            <div style="font-size:2rem;margin-bottom:0.4rem">${tok.icon}</div>
+            <div class="label">${tok.label}</div>
+            <div style="font-size:1.3rem;font-weight:700;font-family:'Orbitron',sans-serif;color:${tok.home?'var(--green)':tok.done>0?tok.color:'var(--text2)'}">
+              ${tok.home?'🏠 HOME':tok.done+'/'+tok.total}
+            </div>
+            <div style="margin-top:0.6rem">
+              ${tok.taskObjs.map(t=>`
+                <div style="font-size:0.78rem;color:${isDone(so,t)?'var(--green)':'var(--text2)'};padding:0.15rem 0">
+                  ${isDone(so,t)?'✓':'○'} ${t.name}</div>`).join('')}
+            </div>
+          </div>`).join('')}
+      </div>
+      <div class="stat-card stat-gold">
+        <div class="label">Journey Progress</div>
+        <div class="ludo-progress" style="margin:0.6rem 0"><div class="ludo-progress-fill" style="width:${Math.round(homeCount/4*100)}%"></div></div>
+        <div class="sub">${homeCount}/4 tokens home — ${homeCount===4?'🏆 WINNER! +300 bonus pts':'Keep going!'}</div>
+      </div>
+    </div>`;
+}
+
+// ==================== CRICKET ====================
+// Runs: each completed task = runs | Wickets: wrong submission + FTR fail + PFR fail
+function getCricketState(so) {
+  // Run values per brief:
+  // Customer Meeting=1, Policy Login=2, Protection=6
+  // Issuance within 4 days=4, within 2 days=6
+  // Wickets: Rejected Proposal, Case pending 10 days
+  const RUN_MAP = { meet:1, nop:2, prot:6, ftr:4, ape:2, pfr:6, cross:2 };
+  const cricketTasks = getTasksForGame('cricket');
+  let runs = 0;
+  cricketTasks.forEach(t => {
+    if (isDone(so, t)) runs += (RUN_MAP[t.key] || 2);
+  });
+
+  // Wickets: wrong_submission, ftr_fail, pfr_fail tracked separately in so data
+  const wickets = Math.min(5, (so.wrongSub||0) + (so.ftrFail||0) + (so.pfrFail||0));
+  const target = 100;
+  const allOut = wickets >= 5;
+  const won    = runs >= target && !allOut;
+  return { runs, wickets, target, won, allOut,
+    wrongSub: so.wrongSub||0, ftrFail: so.ftrFail||0, pfrFail: so.pfrFail||0 };
+}
+
+function renderCricketCard(so) {
+  const { runs, wickets, target, won, allOut } = getCricketState(so);
+  const pct = Math.min(100, Math.round(runs / target * 100));
+  return `
+    <div class="game-card" onclick="showScreen('cricket')" style="cursor:pointer">
+      <div class="game-header" style="background:var(--navy)">
+        <div class="game-icon" style="background:var(--bg);border-color:var(--border2)">🏏</div>
+        <div>
+          <div class="game-title" style="color:var(--navy)">CRICKET CHALLENGE</div>
+          <div class="game-subtitle">Score runs · Avoid wickets!</div>
+        </div>
+        <div class="game-pts" style="color:${won?'var(--gold)':allOut?'var(--red)':'#8bc34a'}">${won?'🏆 WON':allOut?'💀 ALL OUT':runs+'/'+target}</div>
+      </div>
+      <div class="game-body">
+        <div style="display:flex;align-items:center;gap:1rem">
+          <div style="text-align:center;min-width:70px">
+            <div style="font-family:'Orbitron',sans-serif;font-size:2rem;font-weight:900;color:var(--navy)">${runs}</div>
+            <div style="font-size:0.65rem;color:var(--text2)">RUNS</div>
+            <div style="font-size:0.65rem;color:var(--text2)">target ${target}</div>
+          </div>
+          <div style="flex:1">
+            <div style="display:flex;gap:5px;margin-bottom:0.5rem">
+              ${Array.from({length:5},(_,i)=>`
+                <div style="width:18px;height:32px;border-radius:3px;background:${i<wickets?'var(--red)':'#2d5a1e'};border:2px solid ${i<wickets?'#880000':'#1b5e20'};opacity:${i<wickets?1:0.7};transition:all 0.3s"></div>`).join('')}
+              <span style="font-size:0.7rem;color:var(--text2);align-self:center;margin-left:4px">${wickets}/5 wkts</span>
+            </div>
+            <div class="ludo-progress">
+              <div class="ludo-progress-fill" style="width:${pct}%;background:${won?'var(--green)':allOut?'var(--red)':'linear-gradient(90deg,var(--neon),var(--green))'}"></div>
+            </div>
+            <div style="font-size:0.7rem;color:var(--text2);margin-top:0.2rem">${Math.max(0,target-runs)} runs needed</div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderCricketFull() {
+  if (!currentSO) return;
+  const so = currentSO;
+  const { runs, wickets, target, won, allOut, wrongSub, ftrFail, pfrFail } = getCricketState(so);
+
+  document.getElementById('cricket-full').innerHTML = `
+    <div class="section-title">🏏 CRICKET CHALLENGE ARENA</div>
+    <div style="max-width:680px;margin:0 auto">
+
+      <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:1.25rem">
+        <div class="section-title" style="margin-bottom:0.75rem">📖 HOW TO PLAY</div>
+        <div style="font-size:0.82rem;color:var(--text2);line-height:2">
+          <strong style="color:var(--navy)">🏃 RUNS — Score ${target} runs to WIN:</strong><br>
+          &nbsp;&nbsp;🤝 Customer Meeting = <strong style="color:var(--text)">1 Run</strong><br>
+          &nbsp;&nbsp;📋 Login of Policy = <strong style="color:var(--text)">2 Runs</strong><br>
+          &nbsp;&nbsp;🛡️ Protection Sales = <strong style="color:var(--text)">6 Runs</strong><br>
+          &nbsp;&nbsp;⚡ Issuance within 4 days = <strong style="color:var(--text)">4 Runs</strong><br>
+          &nbsp;&nbsp;🚀 Issuance within 2 days = <strong style="color:var(--text)">6 Runs</strong><br>
+          <strong style="color:var(--danger)">🪃 WICKETS — Lose 5 = ALL OUT:</strong><br>
+          &nbsp;&nbsp;❌ Rejected Proposal = 1 Wicket<br>
+          &nbsp;&nbsp;❌ Case pending 10 days = Run Out (2 Wickets)
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-bottom:1.25rem">
+        <div class="stat-card stat-green">
+          <div class="label">Runs Scored</div>
+          <div class="value val-green">${runs}</div>
+          <div class="sub">Target: ${target}</div>
+        </div>
+        <div class="stat-card ${wickets>=4?'stat-purple':wickets>=2?'':'stat-neon'}">
+          <div class="label">Wickets Lost</div>
+          <div class="value" style="color:${wickets>=4?'var(--red)':wickets>=2?'var(--gold)':'var(--neon)'}">${wickets}</div>
+          <div class="sub">of 5 max</div>
+        </div>
+        <div class="stat-card ${won?'stat-gold':allOut?'stat-purple':''}">
+          <div class="label">Status</div>
+          <div class="value" style="font-size:1.4rem">${won?'🏆':allOut?'💀':'🏏'}</div>
+          <div class="sub">${won?'MATCH WON!':allOut?'ALL OUT':'In Progress'}</div>
+        </div>
+      </div>
+
+      <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1.25rem;margin-bottom:1.25rem">
+        <div class="section-title" style="margin-bottom:1rem">WICKET BREAKDOWN</div>
+        <div style="display:flex;gap:8px;margin-bottom:1rem">
+          ${Array.from({length:5},(_,i)=>`
+            <div style="text-align:center">
+              <div style="width:28px;height:48px;border-radius:4px;background:${i<wickets?'var(--red)':'#1a2e1a'};border:2px solid ${i<wickets?'#880000':'#2d5a1e'};margin:0 auto 4px;transition:all 0.3s;${i<wickets?'box-shadow:0 0 8px rgba(255,71,87,0.4)':''}"></div>
+              <div style="font-size:0.6rem;color:${i<wickets?'var(--red)':'var(--text3)'}">${i<wickets?'OUT':'IN'}</div>
+            </div>`).join('')}
+          <div style="flex:1;padding-left:1rem;font-size:0.8rem;color:var(--text2)">
+            <div style="margin-bottom:0.4rem">❌ Wrong Submissions: <strong style="color:${wrongSub>0?'var(--red)':'var(--text)'}">${wrongSub}</strong></div>
+            <div style="margin-bottom:0.4rem">❌ FTR Failures: <strong style="color:${ftrFail>0?'var(--red)':'var(--text)'}">${ftrFail}</strong></div>
+            <div>❌ PFR Failures: <strong style="color:${pfrFail>0?'var(--red)':'var(--text)'}">${pfrFail}</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1.25rem">
+        <div class="section-title" style="margin-bottom:0.75rem">SCORECARD</div>
+        ${(()=>{
+          const RUN_MAP = { meet:1, nop:2, prot:6, ftr:4, ape:2, pfr:6, cross:2 };
+          return getTasksForGame('cricket').map(t=>{
+            const done = isDone(so, t);
+            const rv = RUN_MAP[t.key] || 2;
+            return `<div style="display:flex;align-items:center;gap:0.75rem;padding:0.5rem;border-bottom:1px solid var(--border)">
+              <span>${t.icon}</span>
+              <span style="flex:1;font-size:0.85rem">${t.name}</span>
+              <span style="font-family:'JetBrains Mono',monospace;color:${done?'var(--gold)':'var(--text3)'};font-size:0.85rem">${done?'✅ +'+rv+' runs':'⏳ 0 runs'}</span>
+            </div>`;
+          }).join('');
+        })()}
+      </div>
+    </div>`;
+}
+
+// ==================== TREASURE HUNT (6 stops) ====================
+function getTreasureStop(so) {
+  const treasureTasks = getTasksForGame('treasure');
+  const done = treasureTasks.filter(t => isDone(so, t)).length;
+  const total = treasureTasks.length || 1;
+  const pct = done / total;
+  if (pct >= 1.0)  return 5;
+  if (pct >= 0.8)  return 4;
+  if (pct >= 0.6)  return 3;
+  if (pct >= 0.4)  return 2;
+  if (pct >= 0.2)  return 1;
+  return 0;
+}
+
+function renderTreasureTaskList(so) {
+  const tt = getTasksForGame('treasure');
+  const doneCount = tt.filter(t => isDone(so, t)).length;
+  let html = '<div class="section-title" style="margin-bottom:0.75rem">JOURNEY PROGRESS — ' + doneCount + '/' + tt.length + ' tasks</div>';
+  tt.forEach(t => {
+    const done = isDone(so, t);
+    html += '<div style="display:flex;align-items:center;gap:0.75rem;padding:0.4rem 0;border-bottom:1px solid var(--border)">'
+      + '<span>' + t.icon + '</span>'
+      + '<span style="flex:1;font-size:0.85rem">' + t.name + '</span>'
+      + '<span style="font-size:0.75rem;color:' + (done ? 'var(--gold)' : 'var(--text3)') + '">' + (done ? '✓ Done' : '— Pending') + '</span>'
+      + '</div>';
+  });
+  return html;
+}
+
+function renderTreasureCard(so) {
+  const stop = getTreasureStop(so);
+  return `
+    <div class="game-card" onclick="showScreen('treasure')" style="cursor:pointer">
+      <div class="game-header" style="background:var(--navy)">
+        <div class="game-icon" style="background:var(--bg);border-color:var(--border2)">🗺️</div>
+        <div>
+          <div class="game-title" style="color:var(--navy)">TREASURE HUNT</div>
+          <div class="game-subtitle">Journey to the treasure!</div>
+        </div>
+        <div class="game-pts" style="color:var(--navy)">${TREASURE_STOPS[stop].icon} ${TREASURE_STOPS[stop].name}</div>
+      </div>
+      <div class="game-body">
+        <div style="display:flex;align-items:center;gap:4px;flex-wrap:nowrap;overflow-x:auto;padding:0.25rem 0;margin-bottom:0.75rem">
+          ${TREASURE_STOPS.map((s,i)=>`
+            ${i>0?`<div style="color:var(--border);font-size:0.8rem;flex-shrink:0">→</div>`:''}
+            <div style="flex-shrink:0;text-align:center">
+              <div style="width:38px;height:38px;border-radius:8px;border:2px solid ${i<stop?'var(--gold)':i===stop?'var(--neon)':'var(--border)'};background:${i<stop?'rgba(245,200,66,0.12)':i===stop?'rgba(200,169,110,0.12)':'var(--bg3)'};display:flex;align-items:center;justify-content:center;font-size:1.2rem;${i===stop?'animation:pulse-neon 2s infinite':''}">
+                ${s.icon}
+              </div>
+              <div style="font-size:0.55rem;color:${i<=stop?'var(--gold)':'var(--text3)'};margin-top:2px">${s.name}</div>
+            </div>`).join('')}
+        </div>
+        <div style="font-size:0.8rem;color:var(--text2)">${stop===5?'💎 TREASURE FOUND!':'Stop '+(stop+1)+'/6 — '+so.completedCount+' tasks done'}</div>
+      </div>
+    </div>`;
+}
+
+function renderTreasureFull() {
+  if (!currentSO) return;
+  const so = currentSO;
+  const stop = getTreasureStop(so);
+  document.getElementById('treasure-full').innerHTML = `
+    <div class="section-title">🗺️ TREASURE HUNT ARENA</div>
+    <div style="max-width:680px;margin:0 auto">
+
+      <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:1.25rem">
+        <div class="section-title" style="margin-bottom:0.75rem">📖 HOW TO PLAY</div>
+        <div style="font-size:0.82rem;color:var(--text2);line-height:1.8">
+          Complete tasks to journey from <strong style="color:var(--text)">Village → Forest → River → Mountain → Volcano → 💎 Treasure</strong>.<br>
+          Each milestone unlocks when you complete enough tasks. Reach the Treasure for the <strong style="color:var(--navy)">ultimate reward!</strong>
+        </div>
+      </div>
+
+      <div style="background:linear-gradient(135deg,#1a0800,#0f0500);border:1px solid #3a1a0a;border-radius:16px;padding:2rem;margin-bottom:1.25rem">
+        <div style="display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0.75rem">
+          ${TREASURE_STOPS.map((s,i)=>`
+            <div style="text-align:center;flex:1;min-width:70px">
+              <div style="font-size:${i===stop?'2.5rem':'1.8rem'};transition:all 0.3s;filter:${i===stop?'drop-shadow(0 0 15px rgba(200,169,110,0.8))':i<stop?'drop-shadow(0 0 8px rgba(245,200,66,0.5))':'grayscale(0.8)'}">
+                ${s.icon}
+              </div>
+              <div style="font-size:0.75rem;font-weight:700;color:${i<stop?'var(--gold)':i===stop?'var(--neon)':'var(--text3)'};margin-top:0.4rem">${s.name}</div>
+              <div style="font-size:0.6rem;color:${i<=stop?'var(--text2)':'var(--text3)'}">${s.desc}</div>
+              ${i===stop?`<div style="font-size:0.65rem;color:var(--neon);margin-top:0.25rem;font-weight:700">◆ YOU ARE HERE</div>`:''}
+              ${i<stop?`<div style="font-size:0.65rem;color:var(--navy);margin-top:0.25rem">✓ Visited</div>`:''}
+            </div>
+            ${i<TREASURE_STOPS.length-1?`<div style="color:${i<stop?'var(--gold)':'var(--border)'};font-size:1.2rem;flex-shrink:0">→</div>`:''}`).join('')}
+        </div>
+      </div>
+
+      <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1.25rem">
+        ${renderTreasureTaskList(so)}
+      </div>
+    </div>`;
+}
+
+// ==================== SPACE MISSION ====================
+function getSpaceState(so) {
+  const spaceTasks = getTasksForGame('space');
+  const done = spaceTasks.filter(t => isDone(so, t)).length;
+  const pct  = spaceTasks.length ? done / spaceTasks.length : 0;
+  const fuelPct = Math.round(pct * 100);
+  const planet  = Math.min(4, Math.floor(pct * 5));
+  const astroX  = 5 + Math.round(pct * 80);
+  return { fuelPct, planet, astroX };
+}
+
+function renderSpaceCard(so) {
+  const { fuelPct, planet, astroX } = getSpaceState(so);
+  return `
+    <div class="game-card" onclick="showScreen('space')" style="cursor:pointer">
+      <div class="game-header" style="background:var(--navy)">
+        <div class="game-icon" style="background:var(--bg);border-color:var(--border2)">🚀</div>
+        <div>
+          <div class="game-title" style="color:var(--navy)">SPACE MISSION</div>
+          <div class="game-subtitle">Collect fuel, reach the galaxy!</div>
+        </div>
+        <div class="game-pts" style="color:var(--navy)">${SPACE_STOPS[planet].icon} ${SPACE_STOPS[planet].name}</div>
+      </div>
+      <div class="game-body">
+        <div class="space-scene">
+          ${SPACE_STOPS.map(p=>`<div class="planet" style="font-size:1.2rem;top:50%;transform:translateY(-50%);left:${p.x}">${p.icon}</div>`).join('')}
+          <div class="astronaut" style="left:${astroX}%">🧑‍🚀</div>
+        </div>
+        <div class="fuel-bar-wrap">
+          <span style="font-size:0.8rem;color:var(--text2)">⛽ Fuel</span>
+          <div class="fuel-bar"><div class="fuel-fill" style="width:${fuelPct}%"></div></div>
+          <span class="font-mono" style="font-size:0.8rem;color:var(--navy)">${fuelPct}%</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderSpaceFull() {
+  if (!currentSO) return;
+  const so = currentSO;
+  const { fuelPct, planet, astroX } = getSpaceState(so);
+  document.getElementById('space-full').innerHTML = `
+    <div class="section-title">🚀 SPACE MISSION ARENA</div>
+    <div style="max-width:700px;margin:0 auto">
+      <div style="background:var(--bg);border-radius:16px;padding:2rem;margin-bottom:1.5rem;position:relative;min-height:160px;border:1px solid var(--border)">
+        ${SPACE_STOPS.map((p,i)=>`
+          <div style="position:absolute;top:50%;transform:translateY(-50%);left:${p.x};text-align:center">
+            <div style="font-size:${i===planet?'2rem':'1.4rem'};filter:${i===planet?'drop-shadow(0 0 12px var(--neon))':''}">${p.icon}</div>
+            <div style="font-size:0.55rem;color:${i<=planet?'var(--neon)':'var(--text3)'};margin-top:4px">${p.name}</div>
+          </div>`).join('')}
+        <div style="position:absolute;top:50%;transform:translateY(-50%);left:${astroX}%;font-size:2rem;filter:drop-shadow(0 0 10px var(--neon));transition:left 0.8s">🧑‍🚀</div>
+      </div>
+      <div class="stat-card stat-neon" style="margin-bottom:1rem">
+        <div class="label">Current Destination</div>
+        <div style="display:flex;align-items:center;gap:1rem;margin-top:0.5rem;flex-wrap:wrap">
+          <div style="font-size:3rem">${SPACE_STOPS[planet].icon}</div>
+          <div>
+            <div style="font-family:'Orbitron',sans-serif;font-size:1.4rem;color:var(--neon)">${SPACE_STOPS[planet].name}</div>
+            <div style="font-size:0.8rem;color:var(--text2)">${planet===4?'Final destination reached!':'Next: '+SPACE_STOPS[Math.min(4,planet+1)].name}</div>
+          </div>
+        </div>
+      </div>
+      <div class="fuel-bar-wrap" style="margin-bottom:1rem;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1rem">
+        <span style="font-size:0.9rem;font-weight:700">⛽ Fuel Tank</span>
+        <div class="fuel-bar" style="height:16px"><div class="fuel-fill" style="width:${fuelPct}%"></div></div>
+        <span class="font-mono" style="color:var(--navy);font-size:1rem">${fuelPct}%</span>
+      </div>
+      <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1.5rem">
+        <div class="section-title" style="margin-bottom:0.75rem">MISSION LOG</div>
+        ${getTasksForGame('space').map(t=>`
+          <div style="display:flex;align-items:center;gap:0.75rem;padding:0.5rem 0;border-bottom:1px solid var(--border)">
+            <span>${t.icon}</span>
+            <span style="flex:1;font-size:0.85rem">${t.name}</span>
+            <span style="font-size:0.75rem;color:${isDone(so,t)?'var(--neon)':'var(--text3)'}">${isDone(so,t)?'⛽ +FUEL':'— Locked'}</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+// ==================== POKER ====================
+function getPokerHand(so) {
+  const pokerTasks = getTasksForGame('poker');
+  const completedTasks = pokerTasks.filter(t => isDone(so, t));
+  const cards = completedTasks.map((t, i) => {
+    const suit = SUITS[i % 4];
+    const val  = VALUES[Math.floor((i / Math.max(completedTasks.length,1)) * VALUES.length)] || 'A';
+    return { val, suit, isRed: suit==='♥'||suit==='♦' };
+  });
+  while (cards.length < 5) cards.push({ empty: true });
+  const handRank = Math.min(8, Math.floor((completedTasks.length / Math.max(pokerTasks.length,1)) * 9));
+  return { cards: cards.slice(0,5), handRank, handName: POKER_HANDS[handRank], completedCount: completedTasks.length };
+}
+
+function renderPokerCard(so) {
+  const { cards, handName, handRank } = getPokerHand(so);
+  return `
+    <div class="game-card" onclick="showScreen('poker')" style="cursor:pointer">
+      <div class="game-header" style="background:var(--navy)">
+        <div class="game-icon" style="background:var(--bg);border-color:var(--border2)">🃏</div>
+        <div>
+          <div class="game-title" style="color:var(--navy)">POKER CHALLENGE</div>
+          <div class="game-subtitle">Complete tasks → Build your hand!</div>
+        </div>
+        <div class="game-pts" style="color:var(--navy)">${handName}</div>
+      </div>
+      <div class="game-body">
+        <div class="card-hand">
+          ${cards.map(c=>c.empty
+            ?`<div class="playing-card empty"><span style="font-size:1.2rem">?</span></div>`
+            :`<div class="playing-card ${c.isRed?'red':'black'}"><span>${c.val}</span><span class="card-suit">${c.suit}</span><span>${c.val}</span></div>`
+          ).join('')}
+        </div>
+        <div class="hand-rank" style="color:${handRank>=6?'var(--gold)':handRank>=3?'var(--neon)':'var(--text2)'}">
+          ${handRank>=6?'🏆':handRank>=3?'⭐':''} ${handName}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderPokerFull() {
+  if (!currentSO) return;
+  const so = currentSO;
+  const { cards, handName, handRank, completedCount } = getPokerHand(so);
+  document.getElementById('poker-full').innerHTML = `
+    <div class="section-title">🃏 POKER CHALLENGE ARENA</div>
+    <div style="max-width:600px;margin:0 auto">
+
+      <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1rem;margin-bottom:1.25rem">
+        <div class="section-title" style="margin-bottom:0.75rem">📖 HOW TO PLAY</div>
+        <div style="font-size:0.82rem;color:var(--text2);line-height:1.9">
+          Every completed task deals you a <strong style="color:var(--text)">playing card</strong>. Your best 5-card hand is evaluated automatically.<br>
+          The more tasks you finish, the better your hand gets:<br>
+          <div class="grid-2" style="gap:0.25rem 1rem;margin-top:0.5rem">
+            ${POKER_HANDS.map((h,i)=>`
+              <div style="font-size:0.78rem;color:${i===handRank?'var(--gold)':i<handRank?'var(--green)':'var(--text3)'}">
+                ${i<handRank?'✓':i===handRank?'◆':String(i+1)+'.'} ${h} ${i>=6?'🏆':i>=3?'⭐':''}
+              </div>`).join('')}
+          </div>
+        </div>
+      </div>
+
+      <div style="background:radial-gradient(ellipse at center,#1a0a02,#0a0501);border-radius:16px;padding:2rem;margin-bottom:1.25rem;border:1px solid #3a1a0a">
+        <div class="card-hand" style="justify-content:center;margin-bottom:1rem">
+          ${cards.map(c=>c.empty
+            ?`<div class="playing-card empty" style="width:60px;height:85px"><span style="font-size:1.5rem">?</span></div>`
+            :`<div class="playing-card ${c.isRed?'red':'black'}" style="width:60px;height:85px"><span>${c.val}</span><span class="card-suit" style="font-size:1.4rem">${c.suit}</span><span>${c.val}</span></div>`
+          ).join('')}
+        </div>
+        <div style="text-align:center;font-family:'Orbitron',sans-serif;font-size:1.3rem;color:${handRank>=6?'var(--gold)':handRank>=3?'var(--neon)':'var(--text)'}">
+          ${handRank>=6?'🏆 ':handRank>=3?'⭐ ':''}${handName}
+        </div>
+        <div style="text-align:center;font-size:0.8rem;color:var(--text2);margin-top:0.4rem">${completedCount} of ${TASKS.length} tasks completed = ${completedCount} cards dealt</div>
+      </div>
+
+      <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1.25rem">
+        <div class="section-title" style="margin-bottom:0.75rem">CARDS EARNED</div>
+        ${getTasksForGame('poker').map(t=>`
+          <div style="display:flex;align-items:center;gap:0.75rem;padding:0.4rem 0;border-bottom:1px solid var(--border)">
+            <span>${t.icon}</span>
+            <span style="flex:1;font-size:0.85rem">${t.name}</span>
+            <span style="font-size:0.75rem;color:${isDone(so,t)?'var(--gold)':'var(--text3)'}">${isDone(so,t)?'🃏 Card Earned':'— Pending'}</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+// ==================== IPL FANTASY ====================
+function getIPLData() {
+  return TEAMS.map((name, ti) => {
+    const members  = allSOs.filter(s => s.teamIdx === ti);
+    const totalPts = members.reduce((s,m) => s+m.totalPts, 0); // uses full pts
+    return { name, icon: TEAM_ICONS[ti], color: TEAM_COLORS[ti], totalPts, members };
+  }).sort((a,b) => b.totalPts - a.totalPts);
+}
+
+function renderIPLCard(so) {
+  const teams   = getIPLData();
+  const maxPts  = Math.max(...teams.map(t=>t.totalPts)) || 1;
+  return `
+    <div class="game-card" onclick="showScreen('ipl')" style="cursor:pointer">
+      <div class="game-header" style="background:var(--navy)">
+        <div class="game-icon" style="background:var(--bg);border-color:var(--border2)">🏆</div>
+        <div>
+          <div class="game-title" style="color:var(--navy)">IPL FANTASY LEAGUE</div>
+          <div class="game-subtitle">Team-based championship!</div>
+        </div>
+        <div class="game-pts" style="color:var(--navy)">${TEAM_ICONS[so.teamIdx]} ${so.team}</div>
+      </div>
+      <div class="game-body">
+        <div class="ipl-board">
+          ${teams.map((t,i)=>`
+            <div class="ipl-team-row${so.teamIdx===TEAMS.indexOf(t.name)?' my-team':''}">
+              <span class="ipl-rank" style="color:${i===0?'var(--gold)':'var(--text3)'}">${i===0?'🥇':i===1?'🥈':i===2?'🥉':'#'+(i+1)}</span>
+              <div class="ipl-badge" style="background:${t.color}22;border:2px solid ${t.color}">${t.icon}</div>
+              <span class="ipl-name">${t.name}</span>
+              <div class="ipl-pts-bar"><div class="ipl-pts-fill" style="width:${Math.round(t.totalPts/maxPts*100)}%;background:${t.color}"></div></div>
+              <span class="ipl-score">${t.totalPts}</span>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderIPLFull() {
+  if (!currentSO) return;
+  const teams  = getIPLData();
+  const maxPts = Math.max(...teams.map(t=>t.totalPts)) || 1;
+  document.getElementById('ipl-full').innerHTML = `
+    <div class="section-title">🏆 IPL FANTASY LEAGUE ARENA</div>
+    <div class="team-lb-grid" style="margin-bottom:2rem">
+      ${teams.map((t,i)=>`
+        <div class="team-lb-card ${i===0?'rank-1-team':''}">
+          <div class="team-badge-big">${i===0?'🏆':i===1?'🥈':i===2?'🥉':t.icon}</div>
+          <div style="font-size:2rem;margin:0.25rem 0">${t.icon}</div>
+          <div class="team-name-lb" style="margin-bottom:0.25rem">${t.name}</div>
+          <div class="team-pts-lb">${t.totalPts} PTS</div>
+          <div style="font-size:0.75rem;color:var(--text2);margin-top:0.5rem">${t.members.length} members</div>
+          <div style="margin-top:0.75rem"><div style="height:6px;background:var(--navy);border-radius:3px;overflow:hidden">
+            <div style="height:100%;width:${Math.round(t.totalPts/maxPts*100)}%;background:${t.color};border-radius:3px"></div>
+          </div></div>
+        </div>`).join('')}
+    </div>
+    <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:1.5rem">
+      <div class="section-title" style="margin-bottom:1rem">TEAM ROSTERS</div>
+      ${teams.map(t=>`
+        <div style="margin-bottom:1.5rem">
+          <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.75rem;color:${t.color};font-weight:700">
+            ${t.icon} ${t.name}
+          </div>
+          ${t.members.map(m=>`
+            <div style="display:flex;align-items:center;gap:0.75rem;padding:0.4rem 0;border-bottom:1px solid rgba(30,45,74,0.4)">
+              <div style="width:28px;height:28px;border-radius:50%;background:${m.color};display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;color:white">${m.name.charAt(0)}</div>
+              <span style="flex:1;font-size:0.85rem">${m.name}</span>
+              <span style="font-family:'JetBrains Mono',monospace;font-size:0.8rem;color:var(--navy)">${m.totalPts}</span>
+            </div>`).join('')}
+        </div>`).join('')}
+    </div>`;
+}
+
+
+// ==================== DAILY & WEEKLY TASKS ====================
+const DAILY_TASKS = [
+  { id:'d1', name:'Complete branch visit by 10AM', cat:'Daily', pts:20, icon:'🏦' },
+  { id:'d2', name:'Complete 2 customer calls', cat:'Daily', pts:15, icon:'📞' },
+  { id:'d3', name:'Create lead for 1 Term policy', cat:'Daily', pts:25, icon:'📋' },
+  { id:'d4', name:'Update CRM with todays visits', cat:'Daily', pts:10, icon:'💻' },
+  { id:'d5', name:'Share product info with 1 banker', cat:'Daily', pts:15, icon:'🤝' },
+];
+
+const WEEKLY_TASKS = [
+  { id:'w1', name:'Login 1 Young Term Plan policy', cat:'Weekly', pts:80, icon:'📄' },
+  { id:'w2', name:'Login 3 Traditional Policies', cat:'Weekly', pts:100, icon:'📋' },
+  { id:'w3', name:'Complete 5 branch visits', cat:'Weekly', pts:60, icon:'🏦' },
+  { id:'w4', name:'Achieve 30% of monthly login target', cat:'Weekly', pts:120, icon:'🎯' },
+  { id:'w5', name:'Conduct 1 joint call with branch manager', cat:'Weekly', pts:80, icon:'👔' },
+];
+
+let activePeriod = 'daily';
+// Demo: random completion state seeded per SO
+function getDailyCompletion(so) {
+  let seed = 0;
+  for (let i = 0; i < so.name.length; i++) seed += so.name.charCodeAt(i);
+  const rand = seededRand(seed + 77);
+  return DAILY_TASKS.reduce((acc, t) => { acc[t.id] = rand() > 0.45; return acc; }, {});
+}
+function getWeeklyCompletion(so) {
+  let seed = 0;
+  for (let i = 0; i < so.name.length; i++) seed += so.name.charCodeAt(i);
+  const rand = seededRand(seed + 99);
+  return WEEKLY_TASKS.reduce((acc, t) => { acc[t.id] = rand() > 0.5; return acc; }, {});
+}
+
+function renderDailyWeekly(period) {
+  if (!currentSO) return;
+  activePeriod = period || activePeriod;
+  const so = currentSO;
+  const daily = getDailyCompletion(so);
+  const weekly = getWeeklyCompletion(so);
+  const tasks = activePeriod === 'daily' ? DAILY_TASKS : WEEKLY_TASKS;
+  const comp  = activePeriod === 'daily' ? daily : weekly;
+  const doneCount = tasks.filter(t => comp[t.id]).length;
+  const totalPts  = tasks.filter(t => comp[t.id]).reduce((s,t)=>s+t.pts,0);
+  const dailyDone = DAILY_TASKS.filter(t=>daily[t.id]).length;
+  const weekDone  = WEEKLY_TASKS.filter(t=>weekly[t.id]).length;
+
+  document.getElementById('dailyContent').innerHTML = `
+    <div class="section-title">📅 DAILY & WEEKLY TASKS</div>
+
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem">
+      <div class="task-period-tab">
+        <button class="task-period-btn ${activePeriod==='daily'?'active':''}" onclick="renderDailyWeekly('daily')">
+          Daily Tasks
+        </button>
+        <button class="task-period-btn ${activePeriod==='weekly'?'active':''}" onclick="renderDailyWeekly('weekly')">
+          Weekly Tasks
+        </button>
+      </div>
+      <div style="display:flex;gap:0.75rem;align-items:center">
+        <span class="streak-badge">🔥 ${dailyDone === DAILY_TASKS.length ? 'Perfect Day!' : dailyDone + ' Daily Done'}</span>
+        <span class="streak-badge" style="background:transparent;border-color:var(--border2);color:var(--text3)">
+          Week: ${weekDone}/${WEEKLY_TASKS.length}
+        </span>
+      </div>
+    </div>
+
+    <div class="grid-3" style="gap:0.75rem;margin-bottom:1.5rem">
+      <div class="stat-card stat-gold">
+        <div class="label">${activePeriod === 'daily' ? 'Today' : 'This Week'} — Done</div>
+        <div class="value val-gold">${doneCount}/${tasks.length}</div>
+        <div class="sub">${Math.round(doneCount/tasks.length*100)}% completion</div>
+      </div>
+      <div class="stat-card stat-gold">
+        <div class="label">Points Earned</div>
+        <div class="value val-gold">${totalPts}</div>
+        <div class="sub">of ${tasks.reduce((s,t)=>s+t.pts,0)} available</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Remaining</div>
+        <div class="value" style="color:var(--text2)">${tasks.length - doneCount}</div>
+        <div class="sub">tasks pending</div>
+      </div>
+    </div>
+
+    <div style="background:var(--panel);border:1px solid var(--border);border-radius:2px;overflow:hidden">
+      ${tasks.map(t => `
+        <div class="daily-task-item ${comp[t.id]?'done':''}">
+          <div class="dt-check">${comp[t.id]?'✓':''}</div>
+          <div style="flex:1">
+            <div class="dt-name">${t.name}</div>
+            <div class="dt-cat">${t.cat}</div>
+          </div>
+          <div class="dt-pts">+${t.pts} pts</div>
+        </div>`).join('')}
+    </div>
+
+    <div style="margin-top:1rem;padding:0.75rem 1rem;background:var(--navy);border:1px solid var(--border);border-radius:2px;font-size:0.78rem;color:var(--text3)">
+      💡 Daily tasks reset at midnight. Weekly tasks reset every Monday. Complete all daily tasks to unlock a bonus Spin the Wheel chance.
+    </div>`;
+}
+
+// ==================== BOSS BATTLE ====================
+const BOSS_LEVELS = [
+  { level:1, name:'BRONZE GUARDIAN', icon:'🗿', target:10, unit:'Lacs APE', reward:200, color:'#8a6a4a' },
+  { level:2, name:'SILVER SENTINEL', icon:'🤖', target:15, unit:'Lacs APE', reward:400, color:'#8a9aaa' },
+  { level:3, name:'GOLD OVERLORD',   icon:'👑', target:20, unit:'Lacs APE', reward:700, color:'#c8a96e' },
+  { level:4, name:'PLATINUM TITAN',  icon:'💎', target:25, unit:'Lacs APE', reward:1200, color:'#d4b97a' },
+];
+
+function getBossState(so) {
+  const ape = so._raw ? (so._raw.ape || 0) : 0;
+  let currentLevel = 0;
+  let defeated = [];
+  BOSS_LEVELS.forEach((b,i) => {
+    if (ape >= b.target) { defeated.push(i); }
+    else if (currentLevel === 0 || defeated.includes(currentLevel-1)) { currentLevel = i; }
+  });
+  const activeBoss = BOSS_LEVELS[Math.min(currentLevel, 3)];
+  const health = Math.max(0, Math.min(100, Math.round((ape / activeBoss.target) * 100)));
+  return { ape, defeated, activeBoss, activeIdx: Math.min(currentLevel, 3), health };
+}
+
+function renderBossCard(so) {
+  const { activeBoss, health, defeated } = getBossState(so);
+  return `
+    <div class="game-card" onclick="showScreen('boss')" style="cursor:pointer">
+      <div class="game-header" style="background:var(--navy)">
+        <div class="game-icon">👹</div>
+        <div>
+          <div class="game-title">BOSS BATTLE</div>
+          <div class="game-subtitle">Defeat premium targets to win!</div>
+        </div>
+        <div class="game-pts">${defeated.length}/4 DEFEATED</div>
+      </div>
+      <div class="game-body">
+        <div style="text-align:center;font-size:2.5rem;margin-bottom:0.5rem">${activeBoss.icon}</div>
+        <div style="font-family:'Orbitron',sans-serif;font-size:0.75rem;color:var(--navy);text-align:center;letter-spacing:2px;margin-bottom:0.75rem">${activeBoss.name}</div>
+        <div class="boss-health-wrap">
+          <div class="boss-health-fill ${health > 70?'':'low'}" style="width:${health}%"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text3);margin-top:0.3rem">
+          <span>₹${activeBoss.target} Lacs target</span>
+          <span>${health}% done</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderBossBattle() {
+  if (!currentSO) return;
+  const so = currentSO;
+  const { ape, defeated, activeBoss, activeIdx, health } = getBossState(so);
+
+  document.getElementById('bossContent').innerHTML = `
+    <div class="section-title">👹 BOSS BATTLE ARENA</div>
+
+    <div class="boss-arena">
+      <span class="boss-icon ${defeated.includes(activeIdx)?'defeated':''}">${activeBoss.icon}</span>
+      <div class="boss-name">${activeBoss.name}</div>
+      <div class="boss-target">Target: ₹${activeBoss.target} Lacs APE — Your APE: ₹${ape.toFixed(1)} Lacs</div>
+      <div class="boss-health-wrap" style="max-width:400px;margin:0 auto 0.5rem">
+        <div class="boss-health-fill ${health > 50 ? '' : 'low'}" style="width:${health}%"></div>
+      </div>
+      <div style="font-size:0.75rem;color:var(--text3);margin-bottom:1rem">${health}% damage dealt — ${defeated.includes(activeIdx) ? '✓ DEFEATED!' : Math.round(activeBoss.target - ape) + ' Lacs remaining'}</div>
+      ${defeated.includes(activeIdx) ? `
+        <div style="display:inline-block;padding:0.6rem 1.5rem;background:var(--gold-dim);border:1px solid var(--gold);border-radius:2px;font-size:0.78rem;color:var(--navy);letter-spacing:1px">
+          🏆 BOSS DEFEATED — +${activeBoss.reward} pts reward earned!
+        </div>` : ''}
+    </div>
+
+    <div class="boss-levels">
+      ${BOSS_LEVELS.map((b,i) => `
+        <div class="boss-level-card ${i === activeIdx ? 'active' : ''} ${defeated.includes(i) ? 'defeated-card' : ''}">
+          <div class="boss-level-num">LEVEL ${b.level}</div>
+          <div style="font-size:1.8rem;margin:0.4rem 0">${b.icon}</div>
+          <div class="boss-level-val">₹${b.target}L</div>
+          <div class="boss-reward">Reward: +${b.reward} pts</div>
+          <div style="margin-top:0.5rem;font-size:0.7rem;color:${defeated.includes(i)?'var(--gold)':'var(--text3)'}">
+            ${defeated.includes(i) ? '✓ Defeated' : i === activeIdx ? '⚔ In Progress' : '🔒 Locked'}
+          </div>
+        </div>`).join('')}
+    </div>
+
+    <div style="background:var(--panel);border:1px solid var(--border);border-radius:2px;padding:1.25rem">
+      <div class="section-title" style="margin-bottom:0.75rem">HOW BOSS BATTLE WORKS</div>
+      <div style="font-size:0.82rem;color:var(--text2);line-height:2">
+        ⚔️ Each boss has a <strong style="color:var(--text)">premium target (APE)</strong> you must achieve to defeat it.<br>
+        🏆 Defeat Level 1 → unlock Level 2, and so on up to the Platinum Titan.<br>
+        💰 Each defeated boss earns you <strong style="color:var(--navy)">reward points</strong> — higher levels = bigger rewards.<br>
+        🔒 You must defeat bosses in order — cannot skip levels.
+      </div>
+    </div>`;
+}
+
+// ==================== SPIN THE WHEEL ====================
+const WHEEL_SEGMENTS = [
+  { label:'50 pts',     pts:50,   icon:'⭐', color:'#c8a96e' },
+  { label:'Mystery Box',pts:0,    icon:'🎁', color:'#a8873a', mystery:true },
+  { label:'100 pts',    pts:100,  icon:'🌟', color:'#c8a96e' },
+  { label:'Try Again',  pts:0,    icon:'🔄', color:'#3d4a5c' },
+  { label:'200 pts',    pts:200,  icon:'💫', color:'#d4b97a' },
+  { label:'25 pts',     pts:25,   icon:'✨', color:'#8a6a20' },
+  { label:'500 pts',    pts:500,  icon:'👑', color:'#c8a96e' },
+  { label:'Try Again',  pts:0,    icon:'🔄', color:'#3d4a5c' },
+];
+
+const MYSTERY_REWARDS = [
+  'Extra Spin!',
+  '+150 Bonus Points',
+  'Double Points Today!',
+  'VIP Badge 🏅',
+  '+75 Points',
+  'Team Bonus: +50 pts to your IPL team!',
+];
+
+let spinState = { spinning: false, spinsLeft: 0, lastResult: null, totalSpinPts: 0 };
+
+function getSpinsAvailable(so) {
+  const daily = getDailyCompletion(so);
+  const doneCount = DAILY_TASKS.filter(t => daily[t.id]).length;
+  return Math.floor(doneCount / 3); // 1 spin per 3 daily tasks completed
+}
+
+function renderSpinCard(so) {
+  const spins = getSpinsAvailable(so);
+  const daily = getDailyCompletion(so);
+  const done = DAILY_TASKS.filter(t=>daily[t.id]).length;
+  const nextAt = Math.ceil(done/3)*3;
+  return `
+    <div class="game-card" onclick="showScreen('spin')" style="cursor:pointer">
+      <div class="game-header" style="background:var(--navy)">
+        <div class="game-icon">🎡</div>
+        <div>
+          <div class="game-title">SPIN THE WHEEL</div>
+          <div class="game-subtitle">Complete 3 daily tasks to spin!</div>
+        </div>
+        <div class="game-pts">${spins} SPIN${spins!==1?'S':''}</div>
+      </div>
+      <div class="game-body">
+        <div style="text-align:center;font-size:3rem;margin-bottom:0.5rem">🎡</div>
+        <div style="font-size:0.8rem;color:var(--text2);text-align:center">
+          ${spins > 0 ? `<span style="color:var(--gold);font-weight:600">${spins} spin${spins!==1?'s':''} available!</span>` 
+            : `${done % 3}/3 tasks done for next spin`}
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderSpinWheel() {
+  if (!currentSO) return;
+  const so = currentSO;
+  const spinsAvail = getSpinsAvailable(so);
+  spinState.spinsLeft = spinsAvail;
+
+  // Draw wheel on canvas
+  const size = 280;
+  const segAngle = (2 * Math.PI) / WHEEL_SEGMENTS.length;
+
+  document.getElementById('spinContent').innerHTML = `
+    <div class="section-title">🎡 SPIN THE WHEEL</div>
+    <div style="max-width:600px;margin:0 auto">
+
+      <div style="background:var(--panel);border:1px solid var(--border);border-radius:2px;padding:1rem;margin-bottom:1.25rem;font-size:0.82rem;color:var(--text2);line-height:1.9">
+        🎯 Complete <strong style="color:var(--gold)">3 daily tasks</strong> to earn 1 spin.<br>
+        🎡 Spin the wheel to win <strong style="color:var(--text)">points or a Mystery Box!</strong><br>
+        🎁 Mystery Box reveals a surprise reward — could be bonus spins, double points, or badges.
+      </div>
+
+      <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:1.25rem;flex-wrap:wrap">
+        <span class="spins-remaining">
+          ${Array.from({length:Math.max(spinsAvail,3)},(_,i)=>`<span class="spin-dot ${i>=spinsAvail?'used':''}"></span>`).join('')}
+          <span style="margin-left:0.25rem">${spinsAvail} spin${spinsAvail!==1?'s':''} available</span>
+        </span>
+      </div>
+
+      <div class="wheel-container">
+        <div class="wheel-wrap">
+          <div class="wheel-pointer">▼</div>
+          <canvas id="spinWheel" width="${size}" height="${size}"></canvas>
+        </div>
+        <button class="spin-btn" id="spinBtn" onclick="doSpin()" ${spinsAvail===0?'disabled':''}>
+          ${spinsAvail===0 ? 'No Spins Available' : 'SPIN NOW'}
+        </button>
+        <div class="spin-result" id="spinResult">
+          <div class="spin-result-icon" id="spinResultIcon">🌟</div>
+          <div class="spin-result-label" id="spinResultLabel">YOU WIN!</div>
+          <div class="spin-result-pts" id="spinResultPts">+100 pts</div>
+        </div>
+      </div>
+
+      <div style="background:var(--panel);border:1px solid var(--border);border-radius:2px;padding:1.25rem">
+        <div class="section-title" style="margin-bottom:0.75rem">WHEEL PRIZES</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:0.5rem">
+          ${WHEEL_SEGMENTS.map(s=>`
+            <div style="text-align:center;padding:0.75rem 0.5rem;background:var(--navy);border-radius:2px;border:1px solid var(--border)">
+              <div style="font-size:1.2rem">${s.icon}</div>
+              <div style="font-size:0.7rem;color:var(--gold);margin-top:0.3rem;font-weight:500">${s.label}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>`;
+
+  // Draw the wheel after DOM is ready
+  setTimeout(() => drawWheel(0), 50);
+}
+
+function drawWheel(rotation) {
+  const canvas = document.getElementById('spinWheel');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const size = 280, cx = size/2, cy = size/2, r = size/2 - 4;
+  const segAngle = (2 * Math.PI) / WHEEL_SEGMENTS.length;
+
+  ctx.clearRect(0, 0, size, size);
+
+  WHEEL_SEGMENTS.forEach((seg, i) => {
+    const start = rotation + i * segAngle - Math.PI/2;
+    const end   = start + segAngle;
+
+    // Segment fill — alternating dark navy shades
+    ctx.beginPath();
+    ctx.moveTo(cx, cy);
+    ctx.arc(cx, cy, r, start, end);
+    ctx.closePath();
+    ctx.fillStyle = i % 2 === 0 ? '#161d2e' : '#121a28';
+    ctx.fill();
+    ctx.strokeStyle = '#c8a96e';
+    ctx.lineWidth = 0.5;
+    ctx.stroke();
+
+    // Gold dot accent
+    const midAngle = start + segAngle/2;
+    const dotR = r * 0.82;
+    ctx.beginPath();
+    ctx.arc(cx + dotR * Math.cos(midAngle), cy + dotR * Math.sin(midAngle), 3, 0, Math.PI*2);
+    ctx.fillStyle = '#c8a96e44';
+    ctx.fill();
+
+    // Icon
+    ctx.save();
+    ctx.translate(cx + r * 0.6 * Math.cos(midAngle), cy + r * 0.6 * Math.sin(midAngle));
+    ctx.rotate(midAngle + Math.PI/2);
+    ctx.font = '16px serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(seg.icon, 0, 0);
+    ctx.restore();
+
+    // Label
+    ctx.save();
+    ctx.translate(cx + r * 0.38 * Math.cos(midAngle), cy + r * 0.38 * Math.sin(midAngle));
+    ctx.rotate(midAngle + Math.PI/2);
+    ctx.font = '500 9px Inter, sans-serif';
+    ctx.fillStyle = '#c8a96e';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(seg.label, 0, 0);
+    ctx.restore();
+  });
+
+  // Centre circle
+  ctx.beginPath();
+  ctx.arc(cx, cy, 18, 0, Math.PI*2);
+  ctx.fillStyle = '#0b101a';
+  ctx.fill();
+  ctx.strokeStyle = '#c8a96e';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.font = '700 10px Orbitron, sans-serif';
+  ctx.fillStyle = '#c8a96e';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('SPIN', cx, cy);
+}
+
+let currentRotation = 0;
+
+function doSpin() {
+  if (spinState.spinning || spinState.spinsLeft <= 0) return;
+  spinState.spinning = true;
+  document.getElementById('spinBtn').disabled = true;
+  document.getElementById('spinResult').classList.remove('show');
+
+  // Pick random segment
+  const segIdx = Math.floor(Math.random() * WHEEL_SEGMENTS.length);
+  const segAngle = (2 * Math.PI) / WHEEL_SEGMENTS.length;
+
+  // Spin to land on segIdx — pointer is at top (0 deg)
+  const targetAngle = -(segIdx * segAngle) + segAngle/2;
+  const spins = 5 + Math.random() * 3;
+  const finalRotation = currentRotation + spins * Math.PI * 2 + targetAngle - (currentRotation % (Math.PI*2));
+
+  // Animate with requestAnimationFrame
+  const startTime = performance.now();
+  const duration = 4000;
+  const startRot = currentRotation;
+
+  function animate(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(elapsed / duration, 1);
+    // Ease out cubic
+    const ease = 1 - Math.pow(1 - progress, 3);
+    const rot = startRot + (finalRotation - startRot) * ease;
+    drawWheel(rot);
+
+    if (progress < 1) {
+      requestAnimationFrame(animate);
+    } else {
+      currentRotation = finalRotation % (Math.PI * 2);
+      spinState.spinning = false;
+      spinState.spinsLeft--;
+      showSpinResult(segIdx);
+    }
+  }
+  requestAnimationFrame(animate);
+}
+
+function showSpinResult(segIdx) {
+  const seg = WHEEL_SEGMENTS[segIdx];
+  const resultEl  = document.getElementById('spinResult');
+  const iconEl    = document.getElementById('spinResultIcon');
+  const labelEl   = document.getElementById('spinResultLabel');
+  const ptsEl     = document.getElementById('spinResultPts');
+
+  iconEl.textContent  = seg.icon;
+
+  if (seg.mystery) {
+    const reward = MYSTERY_REWARDS[Math.floor(Math.random() * MYSTERY_REWARDS.length)];
+    labelEl.textContent = '🎁 MYSTERY BOX OPENS!';
+    ptsEl.textContent   = reward;
+    showToast('🎁', 'Mystery Box!', reward);
+  } else if (seg.pts === 0) {
+    labelEl.textContent = 'Better luck next time!';
+    ptsEl.textContent   = 'Try Again';
+    showToast('🔄', 'Try Again!', 'Spin again for a bigger prize.');
+  } else {
+    labelEl.textContent = 'YOU WIN!';
+    ptsEl.textContent   = '+' + seg.pts + ' pts';
+    spinState.totalSpinPts += seg.pts;
+    showToast('🌟', 'Winner!', 'You earned ' + seg.pts + ' bonus points!');
+  }
+
+  resultEl.classList.add('show');
+
+  const btn = document.getElementById('spinBtn');
+  if (btn) {
+    btn.disabled = spinState.spinsLeft <= 0;
+    btn.textContent = spinState.spinsLeft <= 0 ? 'No Spins Left' : 'SPIN AGAIN (' + spinState.spinsLeft + ' left)';
+  }
+}
+
+// ==================== TASKS SCREEN ====================
+
+
+// ==================== DAILY & WEEKLY TASKS ====================
+
+
+
+function getSpinsAvailable(so) {
+  const daily = getDailyCompletion(so);
+  const doneCount = DAILY_TASKS.filter(t => daily[t.id]).length;
+  return Math.floor(doneCount / 3); // 1 spin per 3 daily tasks completed
+}
+
+
+
+
+
+
+// ==================== TASKS SCREEN ====================
+function renderTasks() {
+  if (!currentSO) return;
+  const so = currentSO;
+  let html = `
+    <div class="section-title">✅ MY TASK ASSIGNMENTS</div>
+    <div class="tasks-grid">
+    ${TASKS.map(t => {
+      const td = taskEntry(so, t);
+      const pct = Math.min(100, Math.round(td.val / td.target * 100));
+      return `
+        <div class="task-card ${td.done?'done':''}">
+          <div class="task-check">${td.done?'✓':t.icon}</div>
+          <div class="task-info">
+            <div class="task-name">${t.name}</div>
+            <div class="task-desc">${t.desc}</div>
+            <div class="task-meta">
+              <span class="task-pts-badge">+${t.pts} pts</span>
+              <span class="task-cat-badge">${t.cat}</span>
+            </div>
+            <div class="task-progress-wrap">
+              <div class="task-progress"><div class="task-progress-fill" style="width:${pct}%"></div></div>
+              <div class="task-progress-label">${td.val} / ${td.target} — ${pct}%${td.done?' ✓ COMPLETE':''}</div>
+            </div>
+          </div>
+        </div>`;
+    }).join('')}
+    </div>`;
+  document.getElementById('tasksContent').innerHTML = html;
+}
+
+// ==================== LEADERBOARD ====================
+function renderLeaderboard() {
+  const sorted = [...allSOs].sort((a,b) => b.totalPts - a.totalPts);
+  const maxPts = sorted[0]?.totalPts || 1;
+  const teams = getIPLData();
+  const me = currentSO?.name;
+
+  let html = `
+    <div class="lb-header">
+      <h2>📊 ARENA LEADERBOARD</h2>
+    </div>
+    <div style="margin-bottom:2rem">
+      <div class="section-title">INDIVIDUAL RANKINGS</div>
+      <div style="background:var(--panel);border:1px solid var(--border);border-radius:12px;overflow:hidden">
+        <div style="overflow-x:auto"><div style="overflow-x:auto"><table class="lb-table">
+          <thead><tr>
+            <th style="width:50px">Rank</th>
+            <th>Player</th>
+            <th>Team</th>
+            <th>Tasks</th>
+            <th>Progress</th>
+            <th>Points</th>
+          </tr></thead>
+          <tbody>
+            ${sorted.map((so,i)=>`
+              <tr class="${so.name===me?'me':''}">
+                <td><div class="rank-badge rank-${i<3?i+1:'other'}">${i+1}</div></td>
+                <td><div class="player-cell">
+                  <div class="mini-avatar" style="background:${so.color}">${so.name.charAt(0)}</div>
+                  <div>
+                    <div style="font-weight:700;font-size:0.9rem">${so.name}${so.name===me?' 👤':''}</div>
+                    <div style="font-size:0.75rem;color:var(--text2)">${so.completedCount}/${TASKS.length} tasks</div>
+                  </div>
+                </div></td>
+                <td><span class="team-chip">${TEAM_ICONS[so.teamIdx]} ${so.team.split(' ')[0]}</span></td>
+                <td style="font-family:'JetBrains Mono',monospace;font-size:0.85rem">${so.completedCount}/${TASKS.length}</td>
+                <td><div class="progress-mini"><div class="progress-mini-fill" style="width:${Math.round(so.totalPts/maxPts*100)}%"></div></div></td>
+                <td style="font-family:'JetBrains Mono',monospace;color:var(--gold);font-weight:700">${so.totalPts}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+    <div>
+      <div class="section-title">TEAM CHAMPIONSHIP</div>
+      <div class="team-lb-grid">
+        ${teams.map((t,i)=>`
+          <div class="team-lb-card ${i===0?'rank-1-team':''}" style="border-color:${i===0?'var(--gold)':me&&t.members.find(m=>m.name===me)?t.color:'var(--border)'}">
+            <div class="team-badge-big">${i===0?'👑':t.icon}</div>
+            <div class="team-name-lb">${t.name}</div>
+            <div class="team-pts-lb" style="color:${t.color}">${t.totalPts}</div>
+            <div style="font-size:0.75rem;color:var(--text2);margin-top:0.25rem">${i===0?'🏆 LEADERS':i===1?'🥈 2nd':i===2?'🥉 3rd':'#'+(i+1)}</div>
+            <div style="font-size:0.7rem;color:var(--text2);margin-top:0.25rem">${t.members.length} members</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  document.getElementById('lbContent').innerHTML = html;
+}
+
+// ==================== ADMIN ====================
+// ==================== ADMIN PANEL ====================
+const GAME_DEFS = [
+  { id:'housie',   label:'Tambola',  icon:'🎰', color:'#e040fb' },
+  { id:'ludo',     label:'Ludo',     icon:'🎲', color:'var(--gold2)' },
+  { id:'cricket',  label:'Cricket',  icon:'🏏', color:'#8bc34a' },
+  { id:'treasure', label:'Treasure', icon:'🗺️', color:'#ff8f00' },
+  { id:'space',    label:'Space',    icon:'🚀', color:'#42a5f5' },
+  { id:'poker',    label:'Poker',    icon:'🃏', color:'#ef5350' },
+  { id:'ipl',      label:'IPL',      icon:'🏆', color:'#ffb300' },
+];
+
+const ICON_OPTIONS = ['📋','💰','🛡️','📈','🤝','🎓','🔄','🏆','⭐','🎯','🔥','💡','📊','🎪','🚀','💎','🏅','🎁','🎰','🌟','💼','📱','🔔','⚡','🎲','🏏','🗺️','🃏','🥇','🎖️','🔑','💪','🌈','🎊','🎀'];
+
+let selectedIcon = '📋';
+let editingTaskId = null;
+let activeAdminTab = 'tasks';
+
+function renderAdmin() {
+  document.getElementById('adminContent').innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:0.75rem">
+      <h2 style="font-family:'Orbitron',sans-serif;font-size:1.3rem;color:var(--gold)">⚙ ADMIN PANEL</h2>
+      <button class="btn btn-outline btn-sm" onclick="showScreen('dashboard')">← Back</button>
+    </div>
+    <div class="admin-tabs">
+      <button class="admin-tab-btn ${activeAdminTab==='tasks'?'active':''}" onclick="switchAdminTab('tasks')">🎯 Task Library</button>
+      <button class="admin-tab-btn ${activeAdminTab==='game-assign'?'active':''}" onclick="switchAdminTab('game-assign')">🎮 Game Assignment</button>
+      <button class="admin-tab-btn ${activeAdminTab==='data'?'active':''}" onclick="switchAdminTab('data')">📊 SO Data</button>
+      <button class="admin-tab-btn ${activeAdminTab==='excel'?'active':''}" onclick="switchAdminTab('excel')">📂 Excel Import</button>
+      <button class="admin-tab-btn ${activeAdminTab==='itdoc'?'active':''}" onclick="switchAdminTab('itdoc')" style="border-color:var(--neon);color:var(--neon)">🖥 IT Handover Note</button>
+    </div>
+    <div id="adminTabTask" class="admin-tab-content ${activeAdminTab==='tasks'?'active':''}">
+      ${renderTaskLibraryTab()}
+    </div>
+    <div id="adminTabGameAssign" class="admin-tab-content ${activeAdminTab==='game-assign'?'active':''}">
+      ${renderGameAssignTab()}
+    </div>
+    <div id="adminTabData" class="admin-tab-content ${activeAdminTab==='data'?'active':''}">
+      ${renderSODataTab()}
+    </div>
+    <div id="adminTabExcel" class="admin-tab-content ${activeAdminTab==='excel'?'active':''}">
+      ${renderExcelTab()}
+    </div>
+    <div id="adminTabItDoc" class="admin-tab-content ${activeAdminTab==='itdoc'?'active':''}">
+      ${renderITHandoverTab()}
+    </div>
+  `;
+}
+
+function switchAdminTab(tab) {
+  activeAdminTab = tab;
+  renderAdmin();
+}
+
+// ── TAB 1: Task Library ───────────────────────────────────────────────────────
+function renderTaskLibraryTab() {
+  return `
+    <div class="admin-section" style="margin-bottom:1rem">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem">
+        <h3 style="margin:0">🎯 TASK LIBRARY (${TASKS.length} tasks)</h3>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+          <button class="btn btn-outline btn-sm" onclick="importTasksFromExcel()">📂 Import Tasks Excel</button>
+          <input type="file" id="xlTaskFile" accept=".xlsx,.xls" style="display:none" onchange="handleTaskFileImport(this)">
+          <button class="btn btn-outline btn-sm" onclick="downloadTaskTemplate()">⬇ Task Template</button>
+          <button class="btn btn-outline btn-sm" onclick="resetTasksToDefault()" style="color:var(--red);border-color:var(--red)">↺ Reset Defaults</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="task-config-table">
+          <thead><tr>
+            <th>Icon</th><th>Task Name</th><th>Description</th><th>Category</th>
+            <th>Points</th><th>Target</th><th>Games</th><th>Actions</th>
+          </tr></thead>
+          <tbody>
+            ${TASKS.map(t => `
+              <tr id="taskrow_${t.id}">
+                <td style="font-size:1.3rem;text-align:center">${t.icon}</td>
+                <td><strong>${t.name}</strong></td>
+                <td style="color:var(--text2);font-size:0.8rem;max-width:180px">${t.desc}</td>
+                <td><span style="padding:0.15rem 0.5rem;border-radius:4px;background:var(--navy);border:1px solid var(--border);font-size:0.72rem">${t.cat}</span></td>
+                <td style="font-family:'JetBrains Mono',monospace;color:var(--gold)">${t.pts}</td>
+                <td style="font-family:'JetBrains Mono',monospace;color:var(--neon)">${t.targetVal}</td>
+                <td>
+                  <div style="display:flex;flex-wrap:wrap;gap:2px">
+                    ${GAME_DEFS.map(g => `
+                      <span class="game-tag ${t.games.includes(g.id)||t.games.includes('all')?'on':'off'}"
+                            style="border-color:${g.color};color:${g.color};background:${t.games.includes(g.id)||t.games.includes('all')?g.color+'18':'transparent'}"
+                            onclick="toggleTaskGame('${t.id}','${g.id}')">
+                        ${g.icon}
+                      </span>`).join('')}
+                  </div>
+                </td>
+                <td>
+                  <div style="display:flex;gap:0.4rem">
+                    <button class="btn btn-outline btn-sm" onclick="openEditTask('${t.id}')" style="padding:0.25rem 0.6rem">✏️</button>
+                    <button class="btn btn-outline btn-sm" onclick="deleteTask('${t.id}')" style="padding:0.25rem 0.6rem;color:var(--red);border-color:var(--red)">🗑</button>
+                  </div>
+                </td>
+              </tr>`).join('')}
+          </tbody>
+        </table></div>
+      </div>
+      <div style="margin-top:1rem;padding:0.75rem;background:var(--navy);border-radius:8px;font-size:0.78rem;color:var(--text2)">
+        💡 <strong style="color:var(--text)">Click the game icons</strong> to toggle which games this task appears in. Changes save instantly.
+      </div>
+    </div>
+
+    <div class="admin-section" id="editTaskSection" style="display:none">
+      <h3>✏️ EDIT TASK</h3>
+      ${renderTaskForm('edit')}
+    </div>
+
+    <div class="admin-section">
+      <h3>➕ ADD NEW TASK</h3>
+      ${renderTaskForm('add')}
+    </div>`;
+}
+
+function renderTaskForm(mode) {
+  const t = mode === 'edit' && editingTaskId ? TASKS.find(x => x.id === editingTaskId) : null;
+  const prefix = mode;
+  return `
+    <div class="add-task-form">
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Task Name</label>
+          <input class="form-control" id="${prefix}_name" placeholder="e.g. ULIP Sales" value="${t?t.name:''}">
+        </div>
+        <div class="form-row">
+          <label>Category</label>
+          <select class="form-control" id="${prefix}_cat">
+            ${['Sales','Revenue','Product','Activity','Learn','Quality','Other'].map(c =>
+              `<option ${t&&t.cat===c?'selected':''}>${c}</option>`).join('')}
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Points</label>
+          <input class="form-control" type="number" id="${prefix}_pts" placeholder="100" value="${t?t.pts:''}">
+        </div>
+      </div>
+      <div class="form-grid-wide">
+        <div class="form-row">
+          <label>Description</label>
+          <input class="form-control" id="${prefix}_desc" placeholder="Short description of the task" value="${t?t.desc:''}">
+        </div>
+        <div class="form-row">
+          <label>Target Value</label>
+          <input class="form-control" type="number" id="${prefix}_target" placeholder="e.g. 10" value="${t?t.targetVal:''}">
+        </div>
+      </div>
+      <div class="form-row" style="margin-bottom:0.75rem">
+        <label>Icon — click to select</label>
+        <div class="icon-picker">
+          ${ICON_OPTIONS.map(ic => `
+            <div class="icon-opt ${(t?t.icon:selectedIcon)===ic?'selected':''}"
+                 onclick="selectIcon('${ic}','${prefix}')"
+                 id="${prefix}_icon_${ic.codePointAt(0)}">${ic}</div>`).join('')}
+        </div>
+        <input type="hidden" id="${prefix}_icon" value="${t?t.icon:selectedIcon}">
+      </div>
+      <div class="form-row" style="margin-bottom:0.75rem">
+        <label>Assign to Games</label>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          ${GAME_DEFS.map(g => `
+            <label style="display:flex;align-items:center;gap:0.4rem;cursor:pointer;padding:0.3rem 0.6rem;border-radius:6px;border:1px solid ${g.color};background:transparent" id="${prefix}_gamelabel_${g.id}">
+              <input type="checkbox" id="${prefix}_game_${g.id}"
+                     ${t&&(t.games.includes(g.id)||t.games.includes('all'))?'checked':''}
+                     onchange="updateGameLabelStyle('${prefix}','${g.id}','${g.color}')">
+              <span style="color:${g.color};font-size:0.85rem">${g.icon} ${g.label}</span>
+            </label>`).join('')}
+        </div>
+      </div>
+      <div style="display:flex;gap:0.75rem">
+        ${mode==='add'
+          ? `<button class="btn btn-gold" onclick="addNewTask()">➕ Add Task</button>`
+          : `<button class="btn btn-gold" onclick="saveEditTask()">💾 Save Changes</button>
+             <button class="btn btn-outline" onclick="cancelEdit()">Cancel</button>`}
+      </div>
+    </div>`;
+}
+
+function selectIcon(ic, prefix) {
+  document.getElementById(prefix+'_icon').value = ic;
+  // Clear all selected in this picker
+  document.querySelectorAll(`#${prefix}_icon_${ic.codePointAt(0)}`).forEach(el => {});
+  document.querySelectorAll('.icon-opt').forEach(el => {
+    if (el.id && el.id.startsWith(prefix+'_icon_')) el.classList.remove('selected');
+  });
+  const el = document.getElementById(prefix+'_icon_'+ic.codePointAt(0));
+  if (el) el.classList.add('selected');
+}
+
+function updateGameLabelStyle(prefix, gameId, color) {
+  const cb = document.getElementById(prefix+'_game_'+gameId);
+  const lb = document.getElementById(prefix+'_gamelabel_'+gameId);
+  if (lb) lb.style.background = cb.checked ? color+'22' : 'transparent';
+}
+
+function getFormGames(prefix) {
+  return GAME_DEFS.filter(g => {
+    const cb = document.getElementById(prefix+'_game_'+g.id);
+    return cb && cb.checked;
+  }).map(g => g.id);
+}
+
+function addNewTask() {
+  const name = document.getElementById('add_name').value.trim();
+  if (!name) { showToast('⚠️','Missing Name','Please enter a task name.'); return; }
+  const newTask = {
+    id: 'task_' + Date.now(),
+    name,
+    desc:      document.getElementById('add_desc').value.trim() || name,
+    cat:       document.getElementById('add_cat').value,
+    pts:       +document.getElementById('add_pts').value || 100,
+    icon:      document.getElementById('add_icon').value || '📋',
+    key:       name.toLowerCase().replace(/[^a-z0-9]/g,'_').substring(0,12),
+    targetVal: +document.getElementById('add_target').value || 5,
+    games:     getFormGames('add'),
+  };
+  TASKS.push(newTask);
+  saveTasksToStorage(TASKS);
+  rebuildSOsWithNewTasks();
+  showToast('✅','Task Added', newTask.name + ' added to library!');
+  renderAdmin();
+}
+
+function openEditTask(id) {
+  editingTaskId = id;
+  document.getElementById('editTaskSection').style.display = 'block';
+  document.getElementById('editTaskSection').innerHTML = '<h3 style="font-family:Orbitron,sans-serif;font-size:0.9rem;color:var(--gold);margin-bottom:1rem">✏️ EDIT TASK</h3>' + renderTaskForm('edit');
+  document.getElementById('editTaskSection').scrollIntoView({ behavior:'smooth' });
+}
+
+function saveEditTask() {
+  const t = TASKS.find(x => x.id === editingTaskId);
+  if (!t) return;
+  t.name      = document.getElementById('edit_name').value.trim() || t.name;
+  t.desc      = document.getElementById('edit_desc').value.trim() || t.desc;
+  t.cat       = document.getElementById('edit_cat').value;
+  t.pts       = +document.getElementById('edit_pts').value || t.pts;
+  t.icon      = document.getElementById('edit_icon').value || t.icon;
+  t.targetVal = +document.getElementById('edit_target').value || t.targetVal;
+  t.games     = getFormGames('edit');
+  saveTasksToStorage(TASKS);
+  rebuildSOsWithNewTasks();
+  editingTaskId = null;
+  showToast('💾','Task Saved', t.name + ' updated!');
+  renderAdmin();
+}
+
+function cancelEdit() { editingTaskId = null; renderAdmin(); }
+
+function deleteTask(id) {
+  if (TASKS.length <= 1) { showToast('⚠️','Cannot Delete','Need at least 1 task.'); return; }
+  TASKS.splice(TASKS.findIndex(t => t.id === id), 1);
+  saveTasksToStorage(TASKS);
+  rebuildSOsWithNewTasks();
+  showToast('🗑','Task Deleted','Task removed from library.');
+  renderAdmin();
+}
+
+function toggleTaskGame(taskId, gameId) {
+  const t = TASKS.find(x => x.id === taskId);
+  if (!t) return;
+  const idx = t.games.indexOf(gameId);
+  if (idx >= 0) t.games.splice(idx, 1);
+  else t.games.push(gameId);
+  saveTasksToStorage(TASKS);
+  rebuildSOsWithNewTasks();
+  renderAdmin();
+}
+
+function resetTasksToDefault() {
+  TASKS.length = 0;
+  DEFAULT_TASKS.forEach(t => TASKS.push(JSON.parse(JSON.stringify(t))));
+  saveTasksToStorage(TASKS);
+  rebuildSOsWithNewTasks();
+  showToast('↺','Reset Done','Tasks restored to defaults.');
+  renderAdmin();
+}
+
+function resetAllData() {
+  if (!confirm('Reset EVERYTHING? This clears all SO data, tasks, and config back to demo defaults.')) return;
+  // Clear all localStorage keys for this app
+  ['bancaArena_tasks','bancaArena_soData','bancaArena_config'].forEach(k => {
+    try { localStorage.removeItem(k); } catch(e) {}
+  });
+  // Reload tasks to defaults
+  TASKS.length = 0;
+  DEFAULT_TASKS.forEach(t => TASKS.push(JSON.parse(JSON.stringify(t))));
+  saveTasksToStorage(TASKS);
+  // Reload demo SO data
+  loadDemoSilent();
+  afterLoad();
+  currentSO = null;
+  // Go back to login
+  doLogout();
+  showToast('↺', 'Full Reset Done', 'All data restored to demo defaults. Please log in again.');
+}
+
+// When tasks change, rebuild all SO task completions
+function rebuildSOsWithNewTasks() {
+  allSOs = allSOs.map(so => {
+    const tasks = {};
+    TASKS.forEach(t => {
+      const raw = so._raw ? (so._raw[t.key] !== undefined ? so._raw[t.key] : 0) : 0;
+      const tgt = t.key === 'nop' ? (so._tNOP||10) : t.key === 'ape' ? (so._tAPE||5) : (t.targetVal || 1);
+      tasks[t.id] = { val: raw, target: tgt, done: raw >= tgt };
+    });
+    const completedCount = TASKS.filter(t => tasks[t.id] && tasks[t.id].done).length;
+    const totalPts = TASKS.reduce((s,t) => tasks[t.id] && tasks[t.id].done ? s + t.pts : s, 0);
+    return { ...so, tasks, completedCount, totalPts };
+  });
+}
+
+// ── TAB 2: Game Assignment overview ──────────────────────────────────────────
+function renderGameAssignTab() {
+  return `
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem">
+      ${GAME_DEFS.map(g => {
+        const gameTasks = getTasksForGame(g.id);
+        return `
+          <div class="admin-section">
+            <h3 style="color:${g.color}">${g.icon} ${g.label.toUpperCase()}</h3>
+            <div style="font-size:0.78rem;color:var(--text2);margin-bottom:0.75rem">${gameTasks.length} task(s) assigned</div>
+            ${gameTasks.length === 0
+              ? `<div style="font-size:0.8rem;color:var(--text3);font-style:italic">No tasks assigned. Go to Task Library to add.</div>`
+              : gameTasks.map(t => `
+                  <div style="display:flex;align-items:center;gap:0.5rem;padding:0.35rem 0;border-bottom:1px solid var(--border)">
+                    <span>${t.icon}</span>
+                    <span style="flex:1;font-size:0.82rem">${t.name}</span>
+                    <span style="font-family:'JetBrains Mono',monospace;font-size:0.75rem;color:var(--gold)">${t.pts}pts</span>
+                    <button style="background:none;border:none;cursor:pointer;color:var(--red);font-size:0.8rem;padding:0"
+                            onclick="toggleTaskGame('${t.id}','${g.id}');switchAdminTab('game-assign')">✕</button>
+                  </div>`).join('')}
+            <div style="margin-top:0.75rem">
+              <select class="form-control" id="addToGame_${g.id}" style="font-size:0.8rem;padding:0.35rem 0.5rem">
+                <option value="">+ Add a task...</option>
+                ${TASKS.filter(t => !t.games.includes(g.id) && !t.games.includes('all')).map(t =>
+                  `<option value="${t.id}">${t.icon} ${t.name}</option>`).join('')}
+              </select>
+              <button class="btn btn-outline btn-sm" style="margin-top:0.4rem;width:100%"
+                      onclick="addTaskToGame('${g.id}')">Add to ${g.label}</button>
+            </div>
+          </div>`;
+      }).join('')}
+    </div>`;
+}
+
+function addTaskToGame(gameId) {
+  const sel = document.getElementById('addToGame_' + gameId);
+  if (!sel || !sel.value) return;
+  const t = TASKS.find(x => x.id === sel.value);
+  if (t && !t.games.includes(gameId)) {
+    t.games.push(gameId);
+    saveTasksToStorage(TASKS);
+    rebuildSOsWithNewTasks();
+    showToast('✅', 'Task Added', t.name + ' → ' + gameId);
+    switchAdminTab('game-assign');
+  }
+}
+
+// ── TAB 3: SO Data ────────────────────────────────────────────────────────────
+function renderSODataTab() {
+  if (!allSOs.length) return `<div class="admin-section"><p style="color:var(--text2)">No SO data loaded. Go to Excel Import tab.</p></div>`;
+  return `
+    <div class="admin-section">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:0.5rem">
+        <h3 style="margin:0">👥 LOADED SOs — ${allSOs.length} total</h3>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
+          <button class="btn btn-outline btn-sm" onclick="loadDemo()" style="color:var(--neon);border-color:var(--neon)">🎮 Reload Demo Data</button>
+          <button class="btn btn-outline btn-sm" onclick="resetAllData()" style="color:var(--red);border-color:var(--red)">⚠ Reset Everything</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="task-config-table">
+          <thead><tr>
+            <th>#</th><th>Name</th><th>Team</th><th>Tasks Done</th><th>Points</th>
+            ${TASKS.map(t=>`<th title="${t.name}">${t.icon}</th>`).join('')}
+          </tr></thead>
+          <tbody>
+            ${allSOs.map((so,i) => `
+              <tr>
+                <td style="color:var(--text3)">${i+1}</td>
+                <td><div style="display:flex;align-items:center;gap:0.5rem">
+                  <div style="width:22px;height:22px;border-radius:50%;background:${so.color};display:flex;align-items:center;justify-content:center;font-size:0.65rem;font-weight:700;color:white">${so.name.charAt(0)}</div>
+                  ${so.name}
+                </div></td>
+                <td style="font-size:0.8rem;color:var(--text2)">${TEAM_ICONS[so.teamIdx]} ${so.team}</td>
+                <td style="color:${so.completedCount===TASKS.length?'var(--green)':'var(--text)'}">${so.completedCount}/${TASKS.length}</td>
+                <td style="font-family:'JetBrains Mono',monospace;color:var(--gold)">${so.totalPts}</td>
+                ${TASKS.map(t=>`<td style="text-align:center;font-size:0.85rem">${so.tasks[t.id]?so.tasks[t.id].done?'✅':'○':'—'}</td>`).join('')}
+              </tr>`).join('')}
+          </tbody>
+        </table></div>
+      </div>
+    </div>`;
+}
+
+// ── TAB 4: Excel Import ───────────────────────────────────────────────────────
+function renderExcelTab() {
+  return `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.5rem">
+      <div class="admin-section">
+        <h3>📂 SO PERFORMANCE DATA</h3>
+        <p style="font-size:0.82rem;color:var(--text2);margin-bottom:1rem;line-height:1.6">
+          Upload your monthly SO performance Excel. Columns should match task keys.<br>
+          Dynamic tasks: use the task's <strong style="color:var(--neon)">Key</strong> as the column header.
+        </p>
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1rem">
+          <button class="btn btn-gold btn-sm" onclick="document.getElementById('xlFileAdmin').click()">📂 Upload SO Excel</button>
+          <button class="btn btn-outline btn-sm" onclick="loadDemo()">🎮 Reload Demo</button>
+          <button class="btn btn-outline btn-sm" onclick="downloadTemplate()">⬇ SO Template</button>
+          <button class="btn btn-outline btn-sm" onclick="resetAllData()" style="color:var(--red);border-color:var(--red)">⚠ Reset All</button>
+          <input type="file" id="xlFileAdmin" accept=".xlsx,.xls" style="display:none" onchange="handleFile(this)">
+        </div>
+        <div style="background:var(--navy);border:1px solid var(--border);border-radius:8px;padding:0.75rem;font-size:0.78rem">
+          <div style="color:var(--neon);margin-bottom:0.4rem;font-weight:700">Required columns:</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px">
+            ${['SO_Name','Team','Wrong_Sub','FTR_Fail','PFR_Fail','Target_NOP','Target_APE'].map(c=>
+              `<span style="background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:0.1rem 0.4rem;font-family:'JetBrains Mono',monospace;color:var(--gold);font-size:0.72rem">${c}</span>`).join('')}
+          </div>
+          <div style="color:var(--neon);margin:0.5rem 0 0.4rem;font-weight:700">Dynamic task columns (use task Key):</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px">
+            ${TASKS.map(t=>
+              `<span style="background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:0.1rem 0.4rem;font-family:'JetBrains Mono',monospace;color:var(--neon);font-size:0.72rem">${t.key}</span>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="admin-section">
+        <h3>📋 TASK BULK IMPORT</h3>
+        <p style="font-size:0.82rem;color:var(--text2);margin-bottom:1rem;line-height:1.6">
+          Upload a Tasks Excel to define/replace the entire task library at once.
+        </p>
+        <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1rem">
+          <button class="btn btn-gold btn-sm" onclick="document.getElementById('xlTaskFile').click()">📂 Upload Tasks Excel</button>
+          <button class="btn btn-outline btn-sm" onclick="downloadTaskTemplate()">⬇ Task Template</button>
+          <input type="file" id="xlTaskFile" accept=".xlsx,.xls" style="display:none" onchange="handleTaskFileImport(this)">
+        </div>
+        <div style="background:var(--navy);border:1px solid var(--border);border-radius:8px;padding:0.75rem;font-size:0.78rem">
+          <div style="color:var(--neon);margin-bottom:0.4rem;font-weight:700">Tasks Excel columns:</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px">
+            ${['id','name','desc','cat','pts','icon','key','targetVal','games'].map(c=>
+              `<span style="background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:0.1rem 0.4rem;font-family:'JetBrains Mono',monospace;color:var(--gold);font-size:0.72rem">${c}</span>`).join('')}
+          </div>
+          <div style="margin-top:0.5rem;color:var(--text2)"><strong style="color:var(--text)">games</strong> column: comma-separated game ids e.g. <code style="color:var(--neon)">housie,cricket,ludo</code></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function importTasksFromExcel() { document.getElementById('xlTaskFile').click(); }
+
+function handleTaskFileImport(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const wb = XLSX.read(e.target.result, { type:'array' });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(ws);
+    if (!rows.length) { showToast('⚠️','Empty File','No rows found in task file.'); return; }
+    const imported = rows.map(row => ({
+      id:        String(row.id || 'task_'+Date.now()+Math.random()),
+      name:      String(row.name || 'Task'),
+      desc:      String(row.desc || ''),
+      cat:       String(row.cat || 'Sales'),
+      pts:       +row.pts || 100,
+      icon:      String(row.icon || '📋'),
+      key:       String(row.key || row.name).toLowerCase().replace(/[^a-z0-9]/g,'_').substring(0,12),
+      targetVal: +row.targetVal || 5,
+      games:     String(row.games || 'all').split(',').map(g=>g.trim()),
+    }));
+    TASKS.length = 0;
+    imported.forEach(t => TASKS.push(t));
+    saveTasksToStorage(TASKS);
+    rebuildSOsWithNewTasks();
+    showToast('✅', imported.length+' Tasks Imported', 'Task library updated from Excel.');
+    renderAdmin();
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function downloadTaskTemplate() {
+  const wb = XLSX.utils.book_new();
+  const data = TASKS.map(t => ({
+    id: t.id, name: t.name, desc: t.desc, cat: t.cat,
+    pts: t.pts, icon: t.icon, key: t.key, targetVal: t.targetVal,
+    games: t.games.join(',')
+  }));
+  const ws = XLSX.utils.json_to_sheet(data);
+  XLSX.utils.book_append_sheet(wb, ws, 'Tasks');
+  XLSX.writeFile(wb, 'BancaArena_Tasks.xlsx');
+}
+
+function applyConfig() {
+  showToast('⚙️', 'Use Task Library', 'Configure tasks directly in the Task Library tab.');
+}
+
+// ── IT HANDOVER NOTE ─────────────────────────────────────────────────────────
+function renderITHandoverTab() {
+  return `
+    <div style="max-width:860px">
+      <div class="admin-section" style="margin-bottom:1.25rem;border-color:var(--neon)">
+        <h3 style="color:var(--neon)">🖥 IT HANDOVER — WHAT THIS PROTOTYPE DOES & WHAT IT NEEDS</h3>
+        <p style="font-size:0.85rem;color:var(--text2);margin-top:0.5rem;line-height:1.7">
+          This is a <strong style="color:var(--text)">fully functional HTML prototype</strong> of the Banca Arena Sales Gamification Platform.
+          It demonstrates all UX flows, game mechanics, and admin features. The IT team needs to productionise it with a proper backend.
+        </p>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:1.25rem">
+        <div class="admin-section">
+          <h3 style="color:var(--green)">✅ WHAT WORKS NOW (Prototype)</h3>
+          <div style="font-size:0.82rem;color:var(--text2);line-height:2">
+            ✅ Login screen with role-based access (SO vs Admin)<br>
+            ✅ 7 fully playable games — Housie, Ludo, Cricket, Treasure Hunt, Space Mission, Poker, IPL Fantasy<br>
+            ✅ Personal dashboard per SO with stats & rankings<br>
+            ✅ Team leaderboard with IPL-style franchise standings<br>
+            ✅ Admin task configurator — add/edit/delete tasks, assign per game<br>
+            ✅ Game-specific task assignment (different tasks per game)<br>
+            ✅ Housie ticket is unique per SO (seeded random)<br>
+            ✅ Cricket wickets from FTR/PFR/Wrong submission<br>
+            ✅ Excel upload for SO performance data<br>
+            ✅ Task library import/export via Excel<br>
+            ✅ Tasks config persists via browser localStorage<br>
+          </div>
+        </div>
+        <div class="admin-section" style="border-color:var(--red)">
+          <h3 style="color:var(--red)">❌ WHAT NEEDS BACKEND (Production)</h3>
+          <div style="font-size:0.82rem;color:var(--text2);line-height:2">
+            ❌ <strong style="color:var(--text)">User authentication</strong> — real login with database, OTP or SSO<br>
+            ❌ <strong style="color:var(--text)">SO performance data</strong> — API feed from CBS/CRM instead of Excel upload<br>
+            ❌ <strong style="color:var(--text)">Progress persistence</strong> — save game state to DB, not just browser<br>
+            ❌ <strong style="color:var(--text)">Real-time sync</strong> — if one PC updates data, all users see it instantly<br>
+            ❌ <strong style="color:var(--text)">Auto data refresh</strong> — pull fresh numbers daily from source system<br>
+            ❌ <strong style="color:var(--text)">Auto-reset by date</strong> — monthly reset on configured date<br>
+            ❌ <strong style="color:var(--text)">Multi-device access</strong> — SO should log in from any device, not just one PC<br>
+            ❌ <strong style="color:var(--text)">Admin audit log</strong> — track who changed what tasks when<br>
+            ❌ <strong style="color:var(--text)">Notifications</strong> — alert SO when they unlock a badge or cross a milestone<br>
+          </div>
+        </div>
+      </div>
+
+      <div class="admin-section" style="margin-bottom:1.25rem">
+        <h3 style="color:var(--gold)">🏗 RECOMMENDED TECH STACK</h3>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:0.75rem">
+          ${[
+            { layer:'Frontend', items:'React.js + Tailwind CSS — convert this HTML prototype directly', color:'#42a5f5' },
+            { layer:'Backend API', items:'Node.js / Python FastAPI — REST APIs for auth, data, game state', color:'#66bb6a' },
+            { layer:'Database', items:'PostgreSQL or MySQL — Users, SO data, game state, task config', color:'#ffa726' },
+            { layer:'Auth', items:'LDAP / Active Directory SSO or OTP-based login via email/mobile', color:'#ab47bc' },
+            { layer:'Data Feed', items:'Scheduled job pulling from CBS or nightly Excel auto-upload via SFTP', color:'#ef5350' },
+            { layer:'Hosting', items:'Internal server or cloud (AWS/Azure) — behind VPN for security', color:'#26c6da' },
+          ].map(t => `
+            <div style="background:var(--navy);border:1px solid var(--border);border-radius:10px;padding:0.75rem;border-top:3px solid ${t.color}">
+              <div style="font-weight:700;font-size:0.85rem;color:${t.color};margin-bottom:0.4rem">${t.layer}</div>
+              <div style="font-size:0.78rem;color:var(--text2);white-space:pre-line;line-height:1.6">${t.items}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="admin-section" style="margin-bottom:1.25rem">
+        <h3 style="color:var(--gold)">📐 DATA MODEL — What the DB needs to store</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:0.75rem">
+          ${[
+            { table:'users', cols:'id, name, username, password_hash, role (so/admin), team_id, branch, active' },
+            { table:'tasks', cols:'id, name, desc, category, points, icon, key, target_value, games (JSON array)' },
+            { table:'so_performance', cols:'id, user_id, month, year, task_key, value, updated_at' },
+            { table:'game_state', cols:'id, user_id, game_id, state_json, last_updated' },
+            { table:'config', cols:'id, key, value — e.g. reset_date, active_month, targets' },
+            { table:'audit_log', cols:'id, admin_id, action, payload, timestamp' },
+          ].map(t => `
+            <div style="background:var(--navy);border:1px solid var(--border);border-radius:8px;padding:0.75rem">
+              <div style="font-family:'JetBrains Mono',monospace;color:var(--neon);font-size:0.8rem;margin-bottom:0.35rem">TABLE: ${t.table}</div>
+              <div style="font-size:0.75rem;color:var(--text2);line-height:1.6">${t.cols}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+
+      <div class="admin-section">
+        <h3 style="color:var(--gold)">🔄 HOW DATA FLOWS (Production)</h3>
+        <div style="font-size:0.82rem;color:var(--text2);line-height:2.2">
+          1️⃣ <strong style="color:var(--text)">Nightly job</strong> pulls SO performance data from CBS/CRM → writes to <code style="color:var(--neon)">so_performance</code> table<br>
+          2️⃣ <strong style="color:var(--text)">SO logs in</strong> → backend fetches their performance, calculates task completion, returns game state<br>
+          3️⃣ <strong style="color:var(--text)">SO views games</strong> → all 7 games render from the same API response (same as this prototype)<br>
+          4️⃣ <strong style="color:var(--text)">Admin updates tasks</strong> → saves to <code style="color:var(--neon)">tasks</code> table → all users get new task set on next login<br>
+          5️⃣ <strong style="color:var(--text)">Monthly reset</strong> → scheduled job on configured date clears <code style="color:var(--neon)">so_performance</code> for new month<br>
+          6️⃣ <strong style="color:var(--text)">Leaderboard</strong> → real-time query across all SOs, no stale data<br>
+        </div>
+        <div style="margin-top:1rem;padding:0.75rem;background:rgba(200,169,110,0.05);border:1px solid var(--neon);border-radius:8px;font-size:0.82rem;color:var(--neon)">
+          💡 <strong>Note to IT:</strong> The entire frontend (HTML/CSS/JS) in this prototype can be converted to React components directly.
+          The game logic, UI layout, and admin configurator are production-ready in terms of design and UX.
+          Only the data layer needs to be replaced — swap <code>loadDemoSilent()</code> with an API call and the rest works as-is.
+        </div>
+      </div>
+    </div>`;
+}
+
+// ==================== TEMPLATE DOWNLOAD ====================
+function downloadTemplate() {
+  const wb = XLSX.utils.book_new();
+  const data = [
+    { SO_Name:'Arvind Kumar', Team:'Phoenix Falcons', NOP:8, APE:4.5, Protection:2, ULIP:1, Meetings:18, Training:2, Crosssell:3, Target_NOP:10, Target_APE:5, Wrong_Sub:1, FTR_Fail:1, PFR_Fail:0 },
+    { SO_Name:'Priya Sharma', Team:'Titan Bulls',     NOP:12,APE:6,   Protection:3, ULIP:2, Meetings:22, Training:3, Crosssell:4, Target_NOP:10, Target_APE:5, Wrong_Sub:0, FTR_Fail:2, PFR_Fail:1 },
+    { SO_Name:'Rajesh Nair',  Team:'Royal Eagles',    NOP:5, APE:2.5, Protection:1, ULIP:1, Meetings:10, Training:1, Crosssell:1, Target_NOP:10, Target_APE:5, Wrong_Sub:2, FTR_Fail:0, PFR_Fail:0 },
+  ];
+  const ws = XLSX.utils.json_to_sheet(data);
+  XLSX.utils.book_append_sheet(wb, ws, 'SO_Data');
+  XLSX.writeFile(wb, 'Banca_Arena_Template.xlsx');
+}
+
+// ==================== TOAST ====================
+function showToast(icon, title, msg) {
+  document.getElementById('toastIcon').textContent = icon;
+  document.getElementById('toastTitle').textContent = title;
+  document.getElementById('toastMsg').textContent = msg;
+  const t = document.getElementById('toast');
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 4000);
+}
+
+// ── MOBILE BOTTOM NAV ──────────────────────────────────────────────────────
+function setActiveBottomTab(el) {
+  document.querySelectorAll('.bn-tab').forEach(t => t.classList.remove('active'));
+  if (el) el.classList.add('active');
+}
+function toggleMoreMenu() {
+  document.getElementById('moreMenu').classList.toggle('open');
+}
+function closeMoreMenu() {
+  document.getElementById('moreMenu').classList.remove('open');
+}
+// Close more menu when tapping outside
+document.addEventListener('click', e => {
+  if (!e.target.closest('.bn-more')) closeMoreMenu();
+});
+
+// Init — runs after ALL functions are defined
+loadDemoSilent();
+afterLoad();
+</script>
+</body>
+</html>
